@@ -21,18 +21,19 @@ Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going publi
 - Token efficiency: every retrieval measures `gpt-tokenizer` tokens of (task + retrieved records) vs (task + full history of ledger + events).
 - Serverless-friendly: one `POST /api/missions` runs a whole scenario and returns the event log; the UI replays it as animation.
 
-## Meko provisioning status
-- Meko Cloud project "SantaOps" exists; datapack creation returned HTTP 500 (HackerEarth ticket #53215278208 → Meko Discord).
-- Workaround (documented, supported): use an existing datapack (every account gets a default) via `datapack_list`; set `MEKO_DATAPACK_ID` if needed.
-- Owner action required: provide Meko API key (Settings > API Keys) into `.env` / Vercel env.
+## Meko provisioning status (RESOLVED Dec 25, 2026)
+- Datapack `SantaOps` = 110e3770-c347-4f5b-9631-e713a06fcc91, created via REST `POST https://api.mekodata.ai/api/v1/datapacks` (201). MCP alone deadlocks: tools need conversation_id, conversation_create needs datapack_id.
+- Meko quirks: `memory_add.metadata` must be a JSON string; every MCP call needs `conversation_id` (one per agent session via conversation_create session_id).
+- Live verified: probe (docs/meko-probe.json), all 7 scenarios live (benchmarks/live/*.log), e2e 12/12 live, benchmark (benchmarks/results.json).
+- Free-plan quotas are lifetime: ~1,000 context_search. Avoid unnecessary live runs; prefer dev backend for UI iteration.
 
 ## Progress checkpoint
-- [x] Core types, synthetic data, agents logic, 7 scenarios, runtime with retries/timeouts/degradation, dev + Meko stores, API service, local server, Vercel function.
-- [ ] Dashboard UI (command center + memory intelligence)
-- [ ] Tests (unit, integration, e2e browser)
-- [ ] Live Meko connection verified
-- [ ] Benchmarks from live runs
-- [ ] Deploy, video, screenshots, submission docs
+- [x] Core, 8 agents, 7 scenarios, Meko + dev stores, API, local server, Vercel function
+- [x] Dashboard UI (command center + Memory Intelligence), captioned demo video docs/video/santaops-demo.mp4 (2:30)
+- [x] Tests: 23 unit/integration, 12 browser checks (live), live probe, live benchmark
+- [x] Docs: README, docs/ARCHITECTURE.md, docs/MEKO-INTEGRATION.md, docs/SUBMISSION.md
+- [ ] Production deploy (Vercel connector authorization pending; needs MEKO_API_KEY + MEKO_DATAPACK_ID + SANTAOPS_CONTEXT_BACKEND=meko env vars)
+- [ ] Owner: approve making repo public, upload video, submit on HackerEarth (see docs/release/OWNER-ACTIONS.md)
 
 ## Commands
 - `npm run dev` — local server http://127.0.0.1:4747

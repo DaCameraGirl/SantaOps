@@ -1,0 +1,47 @@
+# ContextCon submission package (DRAFT, pending Angela's approval; NOT submitted)
+
+## Checklist against official requirements
+| Requirement | Status |
+|---|---|
+| Uses Meko as the context layer, on YugabyteDB | Done: live Meko Cloud datapack `SantaOps` |
+| Demo video under 5 minutes | Done: `docs/video/santaops-demo.mp4` (2:30). Upload to YouTube/Drive (owner action) |
+| Public or open-source GitHub repo with setup instructions | Repo is **private** until Angela approves; README has setup |
+| Documentation: architecture and Meko usage (optional) | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md` |
+| Measured token or relevance numbers (optional) | `benchmarks/results.json`, summarised in README |
+| Live URL (our requirement) | See README / OWNER-ACTIONS once deployed |
+
+## Title
+SantaOps: The North Pole Intelligence Command Center
+
+## Theme
+07 Best auditability (primary) and 08 Token efficiency. Also eligible for "Best use of shared memory".
+
+## Short description (≈60 words)
+Eight cooperating AI agents run Christmas Eve on one shared Meko datapack. Instead of passing histories around, they write versioned, provenance-tagged memories and retrieve only what they need. Conflicts get resolved, a crashed agent recovers from memory, and a past decision steers the next mission. In our measurements this used 95.8% fewer prompt tokens, with 100% recall@5.
+
+## Full description
+SantaOps is a cinematic command center where Santa Commander, Gift Intelligence, Workshop Operations, Sleigh Logistics, Weather Intelligence, Reindeer Operations, Memory & Context, and Audit & Compliance work a live mission together. Every piece of operational knowledge (a shortage, a gift allergy, a blizzard, a resting reindeer, Santa's safety doctrine) is written once to a Meko datapack with `memory_add`, tagged with author agent, version, mission, correlation ID and evidence. Every agent pulls only the slice it needs with `context_search`.
+
+What makes Meko essential:
+- **Cross-agent context**: Workshop proposes replacements from a shortage that Gift Intelligence wrote.
+- **Memory that outlives sessions**: Sleigh Logistics is killed mid-mission and recalls Santa's decision from Meko. A cold restart in a new process recovers 4/4 keys.
+- **Decisions shaped by history**: a safety doctrine stored in one mission decides a later emergency reroute.
+- **Versioning and conflicts**: preference changes are versioned (old ones marked superseded with `memory_update`). Contradictory weather reports get resolved by domain authority and logged.
+- **Graceful failure**: when Weather Intelligence times out, Logistics plans from the hazards it remembers in Meko.
+- **Audit**: each decision lists the Meko memory IDs behind it, and each agent session is a Meko conversation with reasoning traces.
+- **Measured efficiency**: each retrieval is tokenized against the full-history alternative. 1,840 vs 44,121 tokens (−95.8%), recall@1 0.9, recall@5 1.0, MRR 0.95, reproducible with `npm run bench`.
+
+## How Meko is used
+See `docs/MEKO-INTEGRATION.md`. Tools: `context_search`, `memory_add`, `memory_update`, `memory_get_all`, `conversation_create`, `conversation_add_message`, `datapack_describe`, plus REST `/datapacks` for bootstrap.
+
+## Originality statement
+SantaOps was designed and built from scratch for ContextCon between Dec 25 and Dec 26, 2026, by Angela Nelson (DaCameraGirl) with AI-assisted development (Perplexity Computer). It doesn't fork any existing project. Third-party components: Meko (context engine), `@modelcontextprotocol/sdk`, `zod`, `gpt-tokenizer`, d3, topojson-client, and Natural Earth land data via `world-atlas`. All operational data is synthetic and fictional.
+
+## Known limitations and dependencies
+- Agents are deterministic rule-based policies rather than LLM calls. This is intentional for reproducibility, so the token figures measure prompt payloads that would be sent, not billed LLM usage.
+- Weather and logistics are simulated. Recipients are fictional.
+- Meko Free-plan quotas limit public runs, so the deployment applies a cooldown and a daily cap.
+- Meko indexes memories asynchronously; recall paths retry for up to about 15 s.
+- Knowledge-base uploads, promotion to collective memory, and self-learning tools aren't used yet.
+- Datapack bootstrap uses the REST API because of the MCP `conversation_id`/`datapack_id` dependency described in `docs/MEKO-INTEGRATION.md`.
+- Dependencies: Node 20+, a Meko account and API key, and a host for the Node service (Vercel config included).

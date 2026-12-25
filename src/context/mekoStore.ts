@@ -126,7 +126,7 @@ export class MekoContextStore implements ContextStore {
     try {
       const id = await this.dp();
       const d = await this.call("datapack_describe", { datapack_id: id, conversation_id: await this.conv("memory-context", "santaops-system", id) });
-      this.datapackName = String(d?.name ?? d?.datapack?.name ?? this.datapackName ?? "");
+      this.datapackName = String(d?.name ?? d?.datapack?.name ?? (this.datapackName || this.cfg.datapackName || ""));
       return { ...base, live: true, datapackId: id, datapackName: this.datapackName, detail: "Connected to Meko Cloud MCP.", toolsAvailable: this.tools };
     } catch (e) {
       return { ...base, live: false, datapackId: this.datapackId, detail: `Meko unreachable: ${(e as Error).message}`, toolsAvailable: this.tools };

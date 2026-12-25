@@ -9,3 +9,5 @@ artifacts/tmp/
 *.log
 .DS_Store
 Thumbs.db
+docs/video/*.webm
+docs/video/raw*/

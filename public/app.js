@@ -87,7 +87,7 @@ function drawGlobe() {
     const p = proj([r.lon, r.lat]); if (!p || d3.geoDistance([r.lon, r.lat], [-globe.rot[0], -globe.rot[1]]) > 1.57) continue;
     const active = state.active.has(r.id);
     g.fillStyle = active ? "#ffffff" : "#e6c47a"; g.beginPath(); g.arc(p[0], p[1], (active ? 4.5 : 3) * globe.dpr, 0, 6.283); g.fill();
-    g.font = `${11 * globe.dpr}px Inter, sans-serif`; g.fillStyle = "rgba(213,221,233,0.85)"; g.fillText(r.name.replace(" Sector", ""), p[0] + 6 * globe.dpr, p[1] - 5 * globe.dpr);
+    g.font = `${11 * globe.dpr}px Inter, sans-serif`; g.fillStyle = "rgba(213,221,233,0.85)"; const lbl = r.name.replace(" Sector", ""); const right = p[0] > W * 0.78; g.textAlign = right ? "right" : "left"; g.fillText(lbl, p[0] + (right ? -6 : 6) * globe.dpr, p[1] - 5 * globe.dpr); g.textAlign = "left";
   }
   // north pole + sleigh
   const pp = proj(np); if (pp) { g.fillStyle = "#c4223a"; g.beginPath(); g.arc(pp[0], pp[1], 5 * globe.dpr, 0, 6.283); g.fill(); }

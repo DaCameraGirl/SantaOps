@@ -1,0 +1,369 @@
+{
+  "generatedAt": "2026-12-25T23:47:07.407Z",
+  "tokenizer": "gpt-tokenizer (cl100k_base-compatible)",
+  "seed": 2026,
+  "labelledQueries": 10,
+  "dev": {
+    "backend": "dev (keyword adapter, not Meko)",
+    "tokens": {
+      "retrievals": 10,
+      "fullHistoryTokens": 31620,
+      "targetedTokens": 1243,
+      "reductionPct": 96.1,
+      "perStep": [
+        {
+          "agentId": "santa-commander",
+          "step": "storm policy doctrine safety overrides schedule",
+          "fullHistoryTokens": 90,
+          "targetedTokens": 7,
+          "retrievedRecords": 0,
+          "historyRecords": 2
+        },
+        {
+          "agentId": "gift-intelligence",
+          "step": "recipient preferences gift constraints delivered history",
+          "fullHistoryTokens": 413,
+          "targetedTokens": 8,
+          "retrievedRecords": 0,
+          "historyRecords": 7
+        },
+        {
+          "agentId": "workshop-ops",
+          "step": "inventory shortage recipient constraint incompatible",
+          "fullHistoryTokens": 1045,
+          "targetedTokens": 109,
+          "retrievedRecords": 3,
+          "historyRecords": 17
+        },
+        {
+          "agentId": "weather-intel",
+          "step": "weather hazards storms previous regions",
+          "fullHistoryTokens": 2025,
+          "targetedTokens": 8,
+          "retrievedRecords": 0,
+          "historyRecords": 28
+        },
+        {
+          "agentId": "sleigh-logistics",
+          "step": "weather hazard storm severity doctrine reroute policy",
+          "fullHistoryTokens": 2664,
+          "targetedTokens": 110,
+          "retrievedRecords": 4,
+          "historyRecords": 40
+        },
+        {
+          "agentId": "reindeer-ops",
+          "step": "reindeer readiness rest capacity route plan load",
+          "fullHistoryTokens": 3497,
+          "targetedTokens": 84,
+          "retrievedRecords": 2,
+          "historyRecords": 47
+        },
+        {
+          "agentId": "santa-commander",
+          "step": "doctrine storm policy decision reroute reindeer capacity",
+          "fullHistoryTokens": 3931,
+          "targetedTokens": 197,
+          "retrievedRecords": 6,
+          "historyRecords": 51
+        },
+        {
+          "agentId": "sleigh-logistics",
+          "step": "decision jp storm approved reroute",
+          "fullHistoryTokens": 5229,
+          "targetedTokens": 216,
+          "retrievedRecords": 6,
+          "historyRecords": 62
+        },
+        {
+          "agentId": "audit-compliance",
+          "step": "decision evidence route plan doctrine",
+          "fullHistoryTokens": 5825,
+          "targetedTokens": 240,
+          "retrievedRecords": 6,
+          "historyRecords": 64
+        },
+        {
+          "agentId": "sleigh-logistics",
+          "step": "decision jp storm approved reroute",
+          "fullHistoryTokens": 6901,
+          "targetedTokens": 264,
+          "retrievedRecords": 6,
+          "historyRecords": 69
+        }
+      ]
+    },
+    "accuracy": {
+      "recallAt1": 0.8,
+      "recallAt5": 0.9,
+      "mrr": 0.825,
+      "latencyP50Ms": 0,
+      "latencyMaxMs": 0,
+      "rows": [
+        {
+          "query": "What is our policy when storms threaten deliveries?",
+          "expected": "doctrine:storm-policy",
+          "rank": 1,
+          "top": "doctrine:storm-policy",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "Which route change did Santa approve for the Tokyo blizzard?",
+          "expected": "decision:jp-storm",
+          "rank": 1,
+          "top": "decision:jp-storm",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "Are we short on any gifts?",
+          "expected": "inventory:telescope-kit:shortage",
+          "rank": null,
+          "top": "audit:duplicate-gifts",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "Does Greta have any allergies or restrictions?",
+          "expected": "recipient:R-07:constraint",
+          "rank": 4,
+          "top": "doctrine:storm-policy",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "What gift is Greta getting now?",
+          "expected": "recipient:R-07:preference",
+          "rank": 1,
+          "top": "recipient:R-07:preference",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "What did Felix already receive last year?",
+          "expected": "recipient:R-06:delivered",
+          "rank": 1,
+          "top": "recipient:R-06:delivered",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "Which reindeer are resting and what is our capacity?",
+          "expected": "reindeer:capacity",
+          "rank": 1,
+          "top": "reindeer:capacity",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "What is the weather over Berlin?",
+          "expected": "weather:DE",
+          "rank": 1,
+          "top": "weather:DE",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "Why was Sydney airspace a problem?",
+          "expected": "weather:AU",
+          "rank": 1,
+          "top": "weather:AU",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        },
+        {
+          "query": "What replacement does Maya get instead of the telescope?",
+          "expected": "recipient:R-09:gift",
+          "rank": 1,
+          "top": "recipient:R-09:gift",
+          "latencyMs": 0,
+          "matchQuality": "n/a (dev adapter)"
+        }
+      ]
+    }
+  },
+  "meko": {
+    "backend": "meko live, datapack 110e3770-c347-4f5b-9631-e713a06fcc91",
+    "endpoint": "https://mcp.mekodata.ai/mcp",
+    "missionId": "BENCH-my3n42tj",
+    "wallMs": 26125,
+    "tokens": {
+      "retrievals": 10,
+      "fullHistoryTokens": 44121,
+      "targetedTokens": 1840,
+      "reductionPct": 95.8,
+      "perStep": [
+        {
+          "agentId": "santa-commander",
+          "step": "storm policy doctrine safety overrides schedule",
+          "fullHistoryTokens": 1086,
+          "targetedTokens": 259,
+          "retrievedRecords": 5,
+          "historyRecords": 32
+        },
+        {
+          "agentId": "gift-intelligence",
+          "step": "recipient preferences gift constraints delivered history",
+          "fullHistoryTokens": 1768,
+          "targetedTokens": 141,
+          "retrievedRecords": 4,
+          "historyRecords": 36
+        },
+        {
+          "agentId": "workshop-ops",
+          "step": "inventory shortage recipient constraint incompatible",
+          "fullHistoryTokens": 2431,
+          "targetedTokens": 213,
+          "retrievedRecords": 6,
+          "historyRecords": 43
+        },
+        {
+          "agentId": "weather-intel",
+          "step": "weather hazards storms previous regions",
+          "fullHistoryTokens": 3322,
+          "targetedTokens": 91,
+          "retrievedRecords": 3,
+          "historyRecords": 51
+        },
+        {
+          "agentId": "sleigh-logistics",
+          "step": "weather hazard storm severity doctrine reroute policy",
+          "fullHistoryTokens": 4101,
+          "targetedTokens": 72,
+          "retrievedRecords": 2,
+          "historyRecords": 62
+        },
+        {
+          "agentId": "reindeer-ops",
+          "step": "reindeer readiness rest capacity route plan load",
+          "fullHistoryTokens": 4841,
+          "targetedTokens": 195,
+          "retrievedRecords": 4,
+          "historyRecords": 70
+        },
+        {
+          "agentId": "santa-commander",
+          "step": "doctrine storm policy decision reroute reindeer capacity",
+          "fullHistoryTokens": 5366,
+          "targetedTokens": 247,
+          "retrievedRecords": 5,
+          "historyRecords": 73
+        },
+        {
+          "agentId": "sleigh-logistics",
+          "step": "decision jp storm approved reroute",
+          "fullHistoryTokens": 6414,
+          "targetedTokens": 217,
+          "retrievedRecords": 4,
+          "historyRecords": 83
+        },
+        {
+          "agentId": "audit-compliance",
+          "step": "decision evidence route plan doctrine",
+          "fullHistoryTokens": 6919,
+          "targetedTokens": 188,
+          "retrievedRecords": 4,
+          "historyRecords": 85
+        },
+        {
+          "agentId": "sleigh-logistics",
+          "step": "decision jp storm approved reroute",
+          "fullHistoryTokens": 7873,
+          "targetedTokens": 217,
+          "retrievedRecords": 4,
+          "historyRecords": 91
+        }
+      ]
+    },
+    "accuracy": {
+      "recallAt1": 0.9,
+      "recallAt5": 1,
+      "mrr": 0.95,
+      "latencyP50Ms": 559,
+      "latencyMaxMs": 2081,
+      "rows": [
+        {
+          "query": "What is our policy when storms threaten deliveries?",
+          "expected": "doctrine:storm-policy",
+          "rank": 1,
+          "top": "doctrine:storm-policy",
+          "latencyMs": 2081,
+          "matchQuality": "low"
+        },
+        {
+          "query": "Which route change did Santa approve for the Tokyo blizzard?",
+          "expected": "decision:jp-storm",
+          "rank": 1,
+          "top": "decision:jp-storm",
+          "latencyMs": 890,
+          "matchQuality": "mid"
+        },
+        {
+          "query": "Are we short on any gifts?",
+          "expected": "inventory:telescope-kit:shortage",
+          "rank": 1,
+          "top": "inventory:telescope-kit:shortage",
+          "latencyMs": 553,
+          "matchQuality": "low"
+        },
+        {
+          "query": "Does Greta have any allergies or restrictions?",
+          "expected": "recipient:R-07:constraint",
+          "rank": 1,
+          "top": "recipient:R-07:constraint",
+          "latencyMs": 540,
+          "matchQuality": "low"
+        },
+        {
+          "query": "What gift is Greta getting now?",
+          "expected": "recipient:R-07:preference",
+          "rank": 1,
+          "top": "recipient:R-07:preference",
+          "latencyMs": 540,
+          "matchQuality": "mid"
+        },
+        {
+          "query": "What did Felix already receive last year?",
+          "expected": "recipient:R-06:delivered",
+          "rank": 1,
+          "top": "recipient:R-06:delivered",
+          "latencyMs": 725,
+          "matchQuality": "low"
+        },
+        {
+          "query": "Which reindeer are resting and what is our capacity?",
+          "expected": "reindeer:capacity",
+          "rank": 1,
+          "top": "reindeer:capacity",
+          "latencyMs": 354,
+          "matchQuality": "mid"
+        },
+        {
+          "query": "What is the weather over Berlin?",
+          "expected": "weather:DE",
+          "rank": 1,
+          "top": "weather:DE",
+          "latencyMs": 556,
+          "matchQuality": "low"
+        },
+        {
+          "query": "Why was Sydney airspace a problem?",
+          "expected": "weather:AU",
+          "rank": 2,
+          "top": "decision:au-closure",
+          "latencyMs": 692,
+          "matchQuality": "low"
+        },
+        {
+          "query": "What replacement does Maya get instead of the telescope?",
+          "expected": "recipient:R-09:gift",
+          "rank": 1,
+          "top": "recipient:R-09:gift",
+          "latencyMs": 559,
+          "matchQuality": "mid"
+        }
+      ]
+    }
+  }
+}

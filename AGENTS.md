@@ -1,0 +1,41 @@
+# SantaOps — agent instructions and recovery checkpoint
+
+Competition: ContextCon: Remember Everything (Meko by YugabyteDB, HackerEarth). Deadline Jan 17, 2027 11:59 PM PT. Internal target Dec 26, 2026.
+Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going public for submission).
+
+## Standing rules (owner: Angela)
+- Never open visible windows or steal focus on THE BEAST. Background processes: `Start-Process -WindowStyle Hidden` or Win32_Process with ShowWindow=0. Stop only processes you started, by PID.
+- Never touch Angela's other projects/apps (Unreal, Blender, Ollama, Cheetah AI, other repos).
+- Keep resource use low: no GPU-heavy work; headless browser tests only.
+- Secrets live only in `.env` (git-ignored) or Vercel env vars. Never commit or print `MEKO_API_KEY`.
+- Do not claim Meko integration works unless a live run against Meko Cloud succeeded. Dev adapter output is always labelled `backend: "dev"`.
+- Do not represent the entry as submitted until Angela submits it.
+
+## Architecture (decisions)
+- TypeScript, Node >= 20, ESM. Minimal deps: `@modelcontextprotocol/sdk`, `zod`, `gpt-tokenizer`.
+- `src/context/` — `ContextStore` interface. `MekoContextStore` = real Meko Cloud via MCP Streamable HTTP at `https://mcp.mekodata.ai/mcp` (Bearer key + User-Agent, documented tools only). `DevContextStore` = isolated file adapter, NOT Meko.
+- Records are Meko memories whose text starts with a `SANTAOPS|key=..|kind=..|agent=..|v=..|mission=..|corr=..|sup=..|ev=..` header (memory_add stores text as written) so provenance round-trips.
+- Versioning: new version via `memory_add`, previous marked `[SUPERSEDED]` via `memory_update`. Identical writes are skipped (memory_add has no dedup).
+- Conflicts: same key, different agent, same mission → `resolveConflict` (domain authority, else recency).
+- Agents are deterministic policy agents (`src/agents/logic.ts`) that reason over retrieved context; reproducible for tests and judging.
+- Token efficiency: every retrieval measures `gpt-tokenizer` tokens of (task + retrieved records) vs (task + full history of ledger + events).
+- Serverless-friendly: one `POST /api/missions` runs a whole scenario and returns the event log; the UI replays it as animation.
+
+## Meko provisioning status
+- Meko Cloud project "SantaOps" exists; datapack creation returned HTTP 500 (HackerEarth ticket #53215278208 → Meko Discord).
+- Workaround (documented, supported): use an existing datapack (every account gets a default) via `datapack_list`; set `MEKO_DATAPACK_ID` if needed.
+- Owner action required: provide Meko API key (Settings > API Keys) into `.env` / Vercel env.
+
+## Progress checkpoint
+- [x] Core types, synthetic data, agents logic, 7 scenarios, runtime with retries/timeouts/degradation, dev + Meko stores, API service, local server, Vercel function.
+- [ ] Dashboard UI (command center + memory intelligence)
+- [ ] Tests (unit, integration, e2e browser)
+- [ ] Live Meko connection verified
+- [ ] Benchmarks from live runs
+- [ ] Deploy, video, screenshots, submission docs
+
+## Commands
+- `npm run dev` — local server http://127.0.0.1:4747
+- `npx tsx scripts/run-scenario.ts <id>` — run a scenario in the terminal
+- `npm test` — unit + integration tests
+- `npm run meko:probe` — verify live Meko connectivity

@@ -1,0 +1,31 @@
+{
+  "name": "santaops",
+  "version": "1.0.0",
+  "description": "SantaOps: The North Pole Intelligence Command Center. A multi-agent operations platform whose agents share persistent context through Meko (YugabyteDB).",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "tsx src/server/local.ts",
+    "start": "tsx src/server/local.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "node tests/e2e/browser.mjs",
+    "meko:probe": "tsx scripts/meko-probe.ts",
+    "bench": "tsx scripts/benchmark.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "gpt-tokenizer": "^4.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

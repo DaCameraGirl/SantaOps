@@ -11,3 +11,4 @@ artifacts/tmp/
 Thumbs.db
 docs/video/*.webm
 docs/video/raw*/
+!benchmarks/live/*.log

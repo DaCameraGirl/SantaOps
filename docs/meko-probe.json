@@ -1,0 +1,200 @@
+{
+  "at": "2026-12-25T23:44:34.583Z",
+  "endpoint": "https://mcp.mekodata.ai/mcp",
+  "status_first": {
+    "ok": true,
+    "ms": 1876,
+    "out": {
+      "mode": "meko",
+      "endpoint": "https://mcp.mekodata.ai/mcp",
+      "checkedAt": "2026-12-25T23:44:34.585Z",
+      "live": true,
+      "datapackId": "110e3770-c347-4f5b-9631-e713a06fcc91",
+      "datapackName": "",
+      "detail": "Connected to Meko Cloud MCP.",
+      "toolsAvailable": [
+        "knowledgebase_search",
+        "knowledgebase_delete_document",
+        "context_search",
+        "memory_add",
+        "memory_delete_by_id",
+        "memory_search",
+        "memory_get_by_id",
+        "memory_get_all",
+        "memory_promote",
+        "memory_update",
+        "memory_delete_all",
+        "conversation_create",
+        "conversation_add_message",
+        "conversation_get",
+        "conversation_list",
+        "conversation_update",
+        "conversation_delete",
+        "datapack_create",
+        "datapack_list",
+        "datapack_search",
+        "datapack_describe",
+        "datapack_update",
+        "datapack_delete",
+        "datapack_share",
+        "datapack_share_revoke",
+        "track_token_usage",
+        "artifact_put",
+        "artifact_get",
+        "knowledgebase_upload_document",
+        "knowledgebase_document_status",
+        "project_list",
+        "project_describe",
+        "project_stats",
+        "project_create",
+        "project_update",
+        "project_folder_create",
+        "project_folder_update",
+        "project_add_datapack",
+        "project_remove_datapack",
+        "project_members",
+        "project_share",
+        "project_change_role",
+        "project_folder_delete",
+        "project_delete",
+        "project_unshare",
+        "selflearning_status",
+        "selflearning_query_log",
+        "selflearning_shortfalls",
+        "selflearning_verify"
+      ]
+    }
+  },
+  "datapack_list": {
+    "ok": true,
+    "ms": 139,
+    "out": [
+      {
+        "created_at": "2026-12-25T23:42:52.330047Z",
+        "updated_at": "2026-12-25T23:42:52.330047Z",
+        "datapack_id": "110e3770-c347-4f5b-9631-e713a06fcc91",
+        "datapack_name": "SantaOps",
+        "grant": "owner",
+        "user_id": "[redacted]",
+        "created_by_agent_id": "meko_agent",
+        "datapack_owner_name": "[redacted]",
+        "datapack_owner_email_id": "[redacted]"
+      }
+    ]
+  },
+  "datapacks": [
+    {
+      "id": "110e3770-c347-4f5b-9631-e713a06fcc91"
+    }
+  ],
+  "status": {
+    "mode": "meko",
+    "endpoint": "https://mcp.mekodata.ai/mcp",
+    "checkedAt": "2026-12-25T23:44:36.600Z",
+    "live": true,
+    "datapackId": "110e3770-c347-4f5b-9631-e713a06fcc91",
+    "datapackName": "",
+    "detail": "Connected to Meko Cloud MCP.",
+    "toolsAvailable": [
+      "knowledgebase_search",
+      "knowledgebase_delete_document",
+      "context_search",
+      "memory_add",
+      "memory_delete_by_id",
+      "memory_search",
+      "memory_get_by_id",
+      "memory_get_all",
+      "memory_promote",
+      "memory_update",
+      "memory_delete_all",
+      "conversation_create",
+      "conversation_add_message",
+      "conversation_get",
+      "conversation_list",
+      "conversation_update",
+      "conversation_delete",
+      "datapack_create",
+      "datapack_list",
+      "datapack_search",
+      "datapack_describe",
+      "datapack_update",
+      "datapack_delete",
+      "datapack_share",
+      "datapack_share_revoke",
+      "track_token_usage",
+      "artifact_put",
+      "artifact_get",
+      "knowledgebase_upload_document",
+      "knowledgebase_document_status",
+      "project_list",
+      "project_describe",
+      "project_stats",
+      "project_create",
+      "project_update",
+      "project_folder_create",
+      "project_folder_update",
+      "project_add_datapack",
+      "project_remove_datapack",
+      "project_members",
+      "project_share",
+      "project_change_role",
+      "project_folder_delete",
+      "project_delete",
+      "project_unshare",
+      "selflearning_status",
+      "selflearning_query_log",
+      "selflearning_shortfalls",
+      "selflearning_verify"
+    ]
+  },
+  "memory_add": {
+    "ok": true,
+    "ms": 440,
+    "out": {
+      "key": "probe:probe-my3n0t06",
+      "kind": "fact",
+      "agentId": "memory-context",
+      "text": "SantaOps connectivity probe probe-my3n0t06.",
+      "version": 1,
+      "missionId": "PROBE",
+      "correlationId": "probe-my3n0t06",
+      "evidence": [
+        "meko-probe"
+      ],
+      "id": "725cf154-7551-402c-b69a-b42b9ab443bf",
+      "createdAt": "2026-12-25T23:44:37.262Z",
+      "backend": "meko"
+    }
+  },
+  "context_search#1": {
+    "ok": true,
+    "ms": 865,
+    "out": {
+      "hits": [
+        {
+          "record": {
+            "id": "725cf154-7551-402c-b69a-b42b9ab443bf",
+            "key": "probe:probe-my3n0t06",
+            "kind": "fact",
+            "agentId": "memory-context",
+            "text": "SantaOps connectivity probe probe-my3n0t06.",
+            "version": 1,
+            "superseded": false,
+            "missionId": "PROBE",
+            "correlationId": "probe-my3n0t06",
+            "evidence": [
+              "meko-probe"
+            ],
+            "createdAt": "2026-12-25T23:44:31.498094+00:00",
+            "backend": "meko"
+          },
+          "score": 0.32345194724750137
+        }
+      ],
+      "latencyMs": 864.6858000000002,
+      "matchQuality": "mid",
+      "tool": "context_search"
+    }
+  },
+  "crossAgentReadBack": true
+}

@@ -28,7 +28,7 @@ const step = async (name: string, fn: () => Promise<unknown>) => {
   }
 };
 
-const list: any = await step("datapack_list", () => store.call("datapack_list", {}));
+const list: any = await step("status_first", () => store.status()).then(async () => step("datapack_list", async () => store.call("datapack_list", { conversation_id: (store as any).conversations.values().next().value })));
 const dps: any[] = Array.isArray(list) ? list : list?.datapacks ?? list?.items ?? [];
 evidence.datapacks = dps.map((d) => ({ id: d.id ?? d.datapack_id, name: d.name }));
 console.log("     datapacks:", JSON.stringify(evidence.datapacks));

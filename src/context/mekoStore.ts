@@ -30,6 +30,7 @@ export class MekoContextStore implements ContextStore {
   private tools: string[] = [];
   private conversations = new Map<string, string>();
   private lastError = "";
+  private readonly restBase = process.env.MEKO_REST_URL || "https://api.mekodata.ai/api/v1";
 
   constructor(private readonly cfg: MekoConfig) {
     this.datapackId = cfg.datapackId || undefined;
@@ -68,7 +69,9 @@ export class MekoContextStore implements ContextStore {
         const parsed = parseToolResult(res);
         if (res.isError || (parsed && typeof parsed === "object" && "error" in parsed && parsed.error)) {
           const msg = typeof parsed === "object" ? JSON.stringify(parsed).slice(0, 400) : String(parsed);
-          throw new ContextError(`Meko ${name} error: ${msg}`, /timeout|5\d\d|unavailable|rate/i.test(msg));
+          if (/free_tier_limit_reached/.test(msg)) throw new ContextError(`Meko quota reached (${name}): ${msg}`, false);
+          if (/unauthori[sz]ed|invalid.*key|expired|401|403/i.test(msg)) throw new ContextError(`Meko rejected the API key (expired or revoked?) on ${name}`, false);
+          throw new ContextError(`Meko ${name} error: ${msg}`, /timeout|5\d\d|unavailable|rate|429|too many/i.test(msg));
         }
         return parsed;
       } catch (e) {
@@ -87,10 +90,29 @@ export class MekoContextStore implements ContextStore {
     }
   }
 
+  /**
+   * Meko Cloud requires conversation_id on tool calls (error "conversation_id_required").
+   * Each agent session gets its own stored conversation (deduplicated by session_id), so every
+   * retrieval and write is traced to the agent session that made it.
+   */
+  private async conv(agentId: string, sessionId: string, datapackId?: string): Promise<string> {
+    const k = `${datapackId ?? "-"}|${sessionId}`;
+    const hit = this.conversations.get(k);
+    if (hit) return hit;
+    const c = await this.call("conversation_create", { agent_id: agentId, session_id: sessionId, title: `SantaOps ${sessionId}`, ...(datapackId ? { datapack_id: datapackId } : {}) });
+    const id = extractId(c, ["conversation_id", "id"]);
+    if (!id) throw new ContextError(`conversation_create returned no id: ${JSON.stringify(c).slice(0, 200)}`, false);
+    this.conversations.set(k, id);
+    return id;
+  }
+
   private async dp(): Promise<string> {
     if (this.datapackId) return this.datapackId;
-    const res = await this.call("datapack_list", {});
-    const list: any[] = Array.isArray(res) ? res : res?.datapacks ?? res?.items ?? [];
+    // MCP tools require a conversation, and conversations require a datapack, so discovery uses the
+    // documented REST Datapack API (GET /datapacks) at https://api.mekodata.ai/api/v1.
+    const r = await fetch(`${this.restBase}/datapacks?limit=100`, { headers: { Authorization: `Bearer ${this.cfg.apiKey}`, "User-Agent": "SantaOps/1.0" }, signal: AbortSignal.timeout(this.cfg.timeoutMs) });
+    if (!r.ok) throw new ContextError(`GET /datapacks returned ${r.status}`, r.status >= 500 || r.status === 429);
+    const list: any[] = ((await r.json()) as any)?.data?.items ?? [];
     const want = (this.cfg.datapackName ?? "SantaOps").toLowerCase();
     const pick = list.find((d) => String(d.name ?? "").toLowerCase() === want) ?? list.find((d) => d.is_default || d.default) ?? list[0];
     if (!pick) throw new ContextError("No Meko datapack is visible to this API key (datapack_list returned none).", false);
@@ -103,7 +125,7 @@ export class MekoContextStore implements ContextStore {
     const base = { mode: "meko" as const, endpoint: this.cfg.url, checkedAt: new Date().toISOString() };
     try {
       const id = await this.dp();
-      const d = await this.call("datapack_describe", { datapack_id: id });
+      const d = await this.call("datapack_describe", { datapack_id: id, conversation_id: await this.conv("memory-context", "santaops-system", id) });
       this.datapackName = String(d?.name ?? d?.datapack?.name ?? this.datapackName ?? "");
       return { ...base, live: true, datapackId: id, datapackName: this.datapackName, detail: "Connected to Meko Cloud MCP.", toolsAvailable: this.tools };
     } catch (e) {
@@ -116,10 +138,11 @@ export class MekoContextStore implements ContextStore {
     const text = encodeRecord(m);
     const res = await this.call("memory_add", {
       text,
+      conversation_id: await this.conv(m.agentId, `${m.missionId}:${m.agentId}`, datapack_id),
       agent_id: m.agentId,
       run_id: m.missionId,
       datapack_id,
-      metadata: { app: "santaops", key: m.key, kind: m.kind, version: m.version, correlation_id: m.correlationId },
+      metadata: JSON.stringify({ app: "santaops", key: m.key, kind: m.kind, version: m.version, correlation_id: m.correlationId }),
     });
     const id = extractId(res) ?? `pending-${m.correlationId}-${m.key}-v${m.version}`;
     return { ...m, id, createdAt: new Date().toISOString(), backend: "meko" };
@@ -129,13 +152,13 @@ export class MekoContextStore implements ContextStore {
     if (r.id.startsWith("pending-")) return;
     const datapack_id = await this.dp();
     const { id: _i, createdAt: _c, backend: _b, superseded: _s, ...rest } = r;
-    await this.call("memory_update", { memory_id: r.id, agent_id: r.agentId, datapack_id, text: encodeRecord(rest).replace("\n", "\n[SUPERSEDED] ") });
+    await this.call("memory_update", { memory_id: r.id, agent_id: r.agentId, datapack_id, conversation_id: await this.conv(r.agentId, `${r.missionId}:${r.agentId}`, datapack_id), text: encodeRecord(rest).replace("\n", "\n[SUPERSEDED] ") });
   }
 
   async search(query: string, opts: { agentId: AgentId; limit?: number; sessionId?: string }): Promise<SearchResult> {
     const datapack_id = await this.dp();
     const t0 = performance.now();
-    const res = await this.call("context_search", { query, agent_id: opts.agentId, datapack_id, limit: opts.limit ?? 6, force_source: "memory" });
+    const res = await this.call("context_search", { query, agent_id: opts.agentId, datapack_id, conversation_id: await this.conv(opts.agentId, opts.sessionId ?? `adhoc:${opts.agentId}`, datapack_id), limit: opts.limit ?? 6, force_source: "memory" });
     const items = bucket(res, "memory");
     const hits: SearchHit[] = [];
     for (const it of items) {
@@ -149,7 +172,7 @@ export class MekoContextStore implements ContextStore {
     const datapack_id = await this.dp();
     const out: MemoryRecord[] = [];
     for (let page = 1; page <= 50; page++) {
-      const res = await this.call("memory_get_all", { datapack_id, agent_id: agentId, page, page_size: 100 });
+      const res = await this.call("memory_get_all", { datapack_id, agent_id: agentId, page, page_size: 100, conversation_id: await this.conv(agentId, "santaops-system", datapack_id) });
       const items: any[] = res?.results ?? res?.memories ?? res?.items ?? (Array.isArray(res) ? res : []);
       for (const it of items) {
         const rec = decodeRecord(textOf(it), String(it.id ?? it.memory_id ?? ""), String(it.created_at ?? ""), "meko");
@@ -163,13 +186,7 @@ export class MekoContextStore implements ContextStore {
 
   async saveTurn(t: { agentId: AgentId; sessionId: string; title: string; input: string; output: string; reasoning: string; seed: string }) {
     const datapack_id = await this.dp();
-    let conv = this.conversations.get(t.sessionId);
-    if (!conv) {
-      const c = await this.call("conversation_create", { agent_id: t.agentId, session_id: t.sessionId, datapack_id, title: t.title });
-      conv = extractId(c, ["conversation_id", "id"]) ?? "";
-      if (!conv) throw new ContextError("conversation_create returned no id", false);
-      this.conversations.set(t.sessionId, conv);
-    }
+    const conv = await this.conv(t.agentId, t.sessionId, datapack_id);
     await this.call("conversation_add_message", {
       conversation_id: conv,
       agent_id: t.agentId,

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SantaOps — North Pole Intelligence Command Center</title>
+  <meta name="description" content="Eight cooperating AI agents run Christmas Eve logistics on shared, persistent Meko context." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext x=%2216%22 y=%2224%22 font-size=%2224%22 text-anchor=%22middle%22 fill=%22%23e6c47a%22%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <div>
+        <h1>SantaOps</h1>
+        <p>North Pole Intelligence Command Center</p>
+      </div>
+    </div>
+    <div class="status-strip" role="status" aria-live="polite">
+      <div id="backendBadge" class="badge badge-pending" title="Context backend">Checking context backend…</div>
+      <div class="stat"><span>Mission clock</span><strong id="simClock">--:--:-- UTC</strong></div>
+      <div class="stat"><span>Agents healthy</span><strong id="healthyCount">–/8</strong></div>
+      <div class="stat"><span>Shared records</span><strong id="recordCount">–</strong></div>
+    </div>
+  </header>
+
+  <main id="main" class="grid">
+    <section class="panel scenarios" aria-labelledby="scnTitle">
+      <h2 id="scnTitle">Mission scenarios</h2>
+      <p class="hint">Each run executes for real on the server. Agents read and write the shared datapack; the console replays the recorded event stream.</p>
+      <ul id="scenarioList" class="scenario-list"></ul>
+      <div class="replay-controls">
+        <label for="speed">Replay speed</label>
+        <input id="speed" type="range" min="1" max="8" value="3" />
+      </div>
+    </section>
+
+    <section class="panel globe-panel" aria-labelledby="globeTitle">
+      <div class="panel-head">
+        <h2 id="globeTitle">Global delivery theatre</h2>
+        <div class="legend"><span class="lg route">Route</span><span class="lg reroute">Reroute</span><span class="lg hazard">Hazard</span></div>
+      </div>
+      <div class="globe-wrap">
+        <canvas id="globe" role="img" aria-label="Globe showing delivery regions, routes and hazards"></canvas>
+        <div id="missionBanner" class="mission-banner" hidden></div>
+      </div>
+      <ol id="routeTable" class="route-table" aria-label="Route status"></ol>
+    </section>
+
+    <section class="panel agents" aria-labelledby="agentsTitle">
+      <h2 id="agentsTitle">Agent roster</h2>
+      <ul id="agentList" class="agent-list"></ul>
+    </section>
+
+    <section class="panel feed" aria-labelledby="feedTitle">
+      <div class="panel-head"><h2 id="feedTitle">Operations log</h2><span id="corrNow" class="mono dim"></span></div>
+      <ol id="feed" class="feed-list" aria-live="polite"></ol>
+    </section>
+
+    <section class="panel memory" aria-labelledby="memTitle">
+      <div class="panel-head">
+        <h2 id="memTitle">Memory Intelligence</h2>
+        <div role="tablist" class="tabs" id="memTabs">
+          <button role="tab" aria-selected="true" data-tab="flow">Agent flow</button>
+          <button role="tab" aria-selected="false" data-tab="retrievals">Context retrieved</button>
+          <button role="tab" aria-selected="false" data-tab="conflicts">Versions &amp; conflicts</button>
+          <button role="tab" aria-selected="false" data-tab="tokens">Token efficiency</button>
+          <button role="tab" aria-selected="false" data-tab="audit">Decision audit</button>
+          <button role="tab" aria-selected="false" data-tab="datapack">Datapack</button>
+        </div>
+      </div>
+      <div class="tab-body" data-body="flow"><svg id="flow" viewBox="0 0 760 330" role="img" aria-label="Agent to agent information flow through the shared context"></svg></div>
+      <div class="tab-body" data-body="retrievals" hidden><div id="retrievals" class="cards"></div></div>
+      <div class="tab-body" data-body="conflicts" hidden><div id="conflicts" class="cards"></div></div>
+      <div class="tab-body" data-body="tokens" hidden><div id="tokens"></div></div>
+      <div class="tab-body" data-body="audit" hidden><div id="audit" class="cards"></div></div>
+      <div class="tab-body" data-body="datapack" hidden><div id="datapack"></div></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Synthetic, fictional data only. No real recipients.</span>
+    <span>Context layer: <a href="https://docs.mekodata.ai/" rel="noopener">Meko</a> on YugabyteDB · <a href="https://github.com/DaCameraGirl/SantaOps" rel="noopener">Source</a></span>
+  </footer>
+
+  <script src="/vendor/d3.min.js"></script>
+  <script src="/vendor/topojson-client.min.js"></script>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

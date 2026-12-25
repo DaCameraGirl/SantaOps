@@ -5,7 +5,9 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "tsx src/server/local.ts",
     "start": "tsx src/server/local.ts",
@@ -24,8 +26,12 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "d3": "^7.9.2",
+    "playwright-core": "^1.66.1",
+    "topojson-client": "^3.1.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
   }
 }

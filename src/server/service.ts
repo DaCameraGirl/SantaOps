@@ -8,6 +8,7 @@ import { SCENARIOS, scenarioById } from "../agents/scenarios.js";
 import { RunScenarioRequest, type MissionResult } from "../core/types.js";
 import { AGENT_PROFILES } from "../agents/profiles.js";
 import { log } from "../core/log.js";
+import { INVENTORY, NORTH_POLE, RECIPIENTS, REGIONS, REINDEER } from "../core/data.js";
 
 let store: ContextStore | null = null;
 const getStore = () => (store ??= createContextStore());
@@ -50,6 +51,9 @@ async function route(method: string, path: string, rawBody: string | undefined, 
   }
   if (method === "GET" && path === "/api/scenarios") {
     return json(200, SCENARIOS.map(({ id, title, description }) => ({ id, title, description })), cid);
+  }
+  if (method === "GET" && path === "/api/world") {
+    return json(200, { northPole: NORTH_POLE, regions: REGIONS, recipients: RECIPIENTS, inventory: INVENTORY, reindeer: REINDEER, synthetic: true }, cid);
   }
   if (method === "GET" && path === "/api/missions/recent") {
     return json(200, recent.slice(-5), cid);

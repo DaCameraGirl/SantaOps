@@ -56,17 +56,18 @@ export class DevContextStore implements ContextStore {
     const t0 = performance.now();
     const q = tokens(query);
     const hits = this.records
-      .map((record) => {
+      .map((record, idx) => {
         const doc = tokens(`${record.key} ${record.kind} ${record.text}`);
         let score = 0;
         for (const w of q) if (doc.has(w)) score += 1;
         if (query.includes(record.key)) score += 3;
         if (record.superseded) score *= 0.3;
-        return { record, score: score / Math.max(1, q.size) };
+        return { record, score: score / Math.max(1, q.size), idx };
       })
       .filter((h) => h.score > 0)
-      .sort((a, b) => b.score - a.score || b.record.createdAt.localeCompare(a.record.createdAt))
-      .slice(0, opts.limit ?? 6);
+      .sort((a, b) => b.score - a.score || b.idx - a.idx)
+      .slice(0, opts.limit ?? 6)
+      .map(({ record, score }) => ({ record, score }));
     return { hits, latencyMs: performance.now() - t0, matchQuality: "n/a (dev adapter)", tool: "dev.search" };
   }
 

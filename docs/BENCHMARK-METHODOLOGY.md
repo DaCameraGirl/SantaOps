@@ -19,15 +19,17 @@ Reproduce: `npm run bench` writes `benchmarks/results.json`. It runs the keyword
 - Baseline: the local keyword-overlap adapter (`DevContextStore`) seeded with the same missions. It is a simple baseline, not a production retriever.
 - Caveats: the sample is small (10 questions) and synthetic. Meko was measured on a noisier datapack (prior runs included) than the fresh baseline.
 
-## Results (Dec 25, 2026, from benchmarks/results.json)
+## Results (Dec 26, 2026 UTC, from benchmarks/results.json)
 | | Live Meko | Keyword baseline |
 |---|---|---|
-| Estimated prompt tokens, global-delivery (10 retrievals) | 1,840 vs 44,121 full history (−95.8%) | 1,243 vs 31,620 (−96.1%) |
-| recall@1 / recall@5 / MRR | 0.9 / 1.0 / 0.95 | 0.8 / 0.9 / 0.825 |
-| context_search latency p50 / max | 559 ms / 2,081 ms | in-process |
+| Runs of the global-delivery mission | 10 (1 headline + 9 repeats) | 10 |
+| Estimated prompt tokens per task, targeted vs full history | 1,627 vs 73,120 (−97.8%) | 3,143 vs 59,714 (−94.7%) |
+| Quality score (7 objective checks) | 1.0 on every run | 1.0 on every run |
+| recall@1 / recall@5 / MRR | 0.9 / 0.9 / 0.90 | 0.8 / 0.9 / 0.825 |
+| context_search latency p50 / max | 1,150 ms / 2,501 ms | in-process |
+| Mission wall time per task | 21.2 s | 0.14 s |
 
-Both backends cut prompt size by a similar amount, because the saving comes from targeted retrieval itself. Meko's advantage shows in retrieval quality: it ranks the correct record higher. The two together are the argument: much less context, and the right context.
-
+The full results table, with totals and estimated cost, is in the README under "Theme 08 results table". Meko ranks the right record higher, and it sends fewer tokens per task than the keyword baseline because its retrievals are more selective. The one recall miss is correct versioning: the expected fact exists only in a superseded version. An earlier Dec 25 run on a smaller datapack measured 1,840 vs 44,121 tokens (−95.8%) and recall@5 1.0. Those figures are kept here for transparency.
 ## Persistence and recovery evidence
 - `benchmarks/live/*.log`: terminal logs of all seven scenarios run live, each in a separate process.
 - `public/recordings/*.json`: one recorded live Meko run per scenario (labelled in the UI as "RECORDED LIVE MEKO RUN"). Replays make no Meko calls.

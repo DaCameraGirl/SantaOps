@@ -1,0 +1,24 @@
+# Public release review (Dec 26, 2026)
+
+Review of every tracked file (95 files) and the full Git history before the repository goes public. The repository stays private until Angela approves.
+
+## Result
+
+| Check | Result |
+|---|---|
+| Credentials (Meko key, operator token, GitHub/OpenAI/AWS key patterns, private keys) | None in any file or any commit. Values were compared directly, not only by pattern. |
+| `.env` files | Never tracked; only `.env.example` (placeholders). |
+| Email addresses in files | None in the current tree. 3 old versions of `docs/meko-probe.json` contain the Meko account email; the history cleanup redacts them. |
+| Commit author email | 7 older commits use a personal address; the history cleanup replaces it with the GitHub noreply address. Newer commits already use noreply. |
+| Meko account identity in `docs/meko-probe.json` | Redacted (`[redacted]`) in the current tree. |
+| Private network addresses, home-folder paths, SSH key names | None. |
+| Phone numbers, street addresses | None. Recipient data is synthetic and fictional. |
+| Meko IDs (datapack, memory, conversation UUIDs) | Present in docs and recordings. They are not secrets: every Meko call needs the API key. |
+| Infrastructure detail | `deploy/imac/` and `docs/DEPLOYMENT.md` describe loopback ports, launchd labels and the tunnel name. Nothing in them grants access; the host only accepts SSH keys and the tunnel is managed in Cloudflare. |
+| Generated artifacts | Committed on purpose as evidence: `benchmarks/`, `public/recordings/`, `docs/screenshots/`, `docs/video/santaops-demo.mp4` (9.5 MB). Raw recordings, `dist/`, `.data/`, `artifacts/` and `node_modules/` are git-ignored. |
+| Third-party code | `public/vendor/` contains d3, topojson-client (ISC) and Natural Earth data via world-atlas (public domain), with their headers. The project license is Apache-2.0. |
+
+## Owner choices before going public (not defects)
+
+- `AGENTS.md` is the agents' working checkpoint. It names Angela's other projects and machines in its standing rules. Nothing in it is secret, but you may prefer to trim those lines for the public copy.
+- `docs/release/OWNER-ACTIONS.md` mentions a HackerEarth support ticket number.

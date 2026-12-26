@@ -21,9 +21,11 @@ if [ "${1:-}" = "--rollback" ]; then
 fi
 src="$1"; commit="$2"; name="$commit-$(date +%Y%m%d-%H%M%S)"; rel="$home/releases/$name"
 mkdir -p "$rel"; tar -xf "$src" -C "$rel"; cd "$rel"
+cp -f "$rel"/deploy/imac/*.sh "$home/ops/" && chmod 700 "$home/ops/"*.sh
 echo "== npm ci"; npm ci --no-audit --no-fund --loglevel=error
 echo "== typecheck"; npx tsc --noEmit
-echo "== tests (dev backend)"; SANTAOPS_CONTEXT_BACKEND=dev SANTAOPS_LOG=silent npx vitest run 2>&1 | tail -4
+echo "== build"; npm run build --silent
+echo "== tests (dev backend)"; SANTAOPS_TEST_DIST=1 SANTAOPS_CONTEXT_BACKEND=dev SANTAOPS_LOG=silent npx vitest run 2>&1 | tail -4
 echo "$commit" > "$rel/RELEASE"
 [ -L "$home/current" ] && basename "$(readlink "$home/current")" > "$home/releases/.previous"
 switch "$name"; restart

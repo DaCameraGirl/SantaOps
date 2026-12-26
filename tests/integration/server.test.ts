@@ -12,7 +12,7 @@ const STATE = join(dir, "state.json");
 let proc: ChildProcess;
 
 async function start(extra: Record<string, string> = {}) {
-  proc = spawn(process.execPath, ["--import", "tsx", "src/server/local.ts"], {
+  proc = spawn(process.execPath, existsSync("dist/server/local.js") && process.env.SANTAOPS_TEST_DIST ? ["dist/server/local.js"] : ["--import", "tsx", "src/server/local.ts"], {
     env: { ...process.env, PORT: String(PORT), SANTAOPS_CONTEXT_BACKEND: "dev", SANTAOPS_DEV_FILE: join(dir, "dev.json"), SANTAOPS_TRUST_PROXY: "cloudflare", SANTAOPS_STATE_FILE: STATE, SANTAOPS_RUN_COOLDOWN_MS: "0", SANTAOPS_CLIENT_COOLDOWN_MS: "600000", SANTAOPS_DAILY_RUN_CAP: "2", SANTAOPS_OPERATOR_TOKEN: "", SANTAOPS_LOG: "silent", ...extra },
     stdio: "ignore",
     windowsHide: true,

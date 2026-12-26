@@ -2,7 +2,7 @@
 
 Eight cooperating AI agents run Christmas Eve logistics on **one shared, persistent context in [Meko](https://docs.mekodata.ai/)** (Yugabyte's context engine, built on YugabyteDB). Agents never pass full histories to each other. They write versioned, provenance-tagged memories to a Meko datapack and pull back only the slice they need with `context_search`. When an agent crashes, restarts or a new mission starts days later, the context is still there.
 
-**Live app:** pending production deploy (see docs/release/OWNER-ACTIONS.md) · **Demo video:** `docs/video/santaops-demo.mp4` (2:30)
+**Live app:** https://santaops.compassultra.com (self-hosted; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) · **Demo video:** `docs/video/santaops-demo.mp4` (2:55)
 
 Built for **ContextCon: Remember Everything** (Meko by YugabyteDB × HackerEarth). It fits Theme 07 (Best auditability) and Theme 08 (Token efficiency).
 
@@ -115,7 +115,7 @@ Meko's Free plan has a lifetime allowance of about 1,000 `context_search` calls,
 
 ## Demo video
 
-`docs/video/santaops-demo.mp4` (2 min 21 s, captioned; the main mission runs live on Meko, and the conflict and cold-restart segments are labelled recorded live runs).
+`docs/video/santaops-demo.mp4` (2 min 55 s, captioned; the main mission runs live on Meko, and the conflict and cold-restart segments are labelled recorded live runs).
 
 ## License
 

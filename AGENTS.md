@@ -32,7 +32,7 @@ Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going publi
 
 ## Progress checkpoint
 - [x] Core, 8 agents, 7 scenarios, Meko + dev stores, API, local server (Vercel function removed Dec 26)
-- [x] Dashboard UI (command center + Memory Intelligence), captioned demo video docs/video/santaops-demo.mp4 (2:30)
+- [x] Dashboard UI (command center + Memory Intelligence), captioned demo video docs/video/santaops-demo.mp4 (2:55; Dec 26 the committed 2:21 MP4 was found truncated with no moov atom and unplayable, so it was re-encoded from docs/video/santaops-demo-raw.webm, cutting only the two waiting stretches 19-44.5 s and 149-164 s: H.264, faststart, verified with ffprobe and in headless Edge)
 - [x] Tests: 23 unit/integration, 12 browser checks (live), live probe, live benchmark
 - [x] Docs: README, docs/ARCHITECTURE.md, docs/MEKO-INTEGRATION.md, docs/SUBMISSION.md
 - [x] Quota protection: caches, per-client + global cooldown, daily cap, SANTAOPS_LIVE_RUNS switch; recorded live replays in public/recordings (scripts/record-demos.ts, Meko-only)

@@ -16,7 +16,7 @@ Eight AI agents run Christmas Eve on one shared Meko memory. Less context, the r
 ### Links
 - Live app: https://santaops.compassultra.com (self-hosted; public visitors see labelled recorded live Meko runs, live runs are operator-only to protect the free Meko quota)
 - Repository: https://github.com/DaCameraGirl/SantaOps
-- Demo video (2:21): [VIDEO_URL]
+- Demo video (2:55): [VIDEO_URL]
 
 ### Problem statement
 Multi-agent systems forget. Each agent keeps its own history, so when one agent learns something (a stock shortage, a customer constraint, a safety rule), the others either never hear about it or get the entire conversation history pasted into their prompts. That breaks in three ways. Agents act on stale or contradictory information. Prompts grow with every step, so cost climbs and the relevant facts get buried. And when something goes wrong, nobody can say which piece of information caused a decision. A crashed or restarted agent starts from zero.

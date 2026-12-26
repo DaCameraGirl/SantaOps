@@ -14,9 +14,9 @@ Eight AI agents run Christmas Eve on one shared Meko memory. Less context, the r
 07 Best auditability (primary). Also relevant: 08 Token efficiency, and the "Best use of shared memory" award.
 
 ### Links
-- Live app: [VERCEL_URL]
+- Live app: https://santaops.compassultra.com (self-hosted; public visitors see labelled recorded live Meko runs, live runs are operator-only to protect the free Meko quota)
 - Repository: https://github.com/DaCameraGirl/SantaOps
-- Demo video (2:30): [VIDEO_URL]
+- Demo video (2:21): [VIDEO_URL]
 
 ### Problem statement
 Multi-agent systems forget. Each agent keeps its own history, so when one agent learns something (a stock shortage, a customer constraint, a safety rule), the others either never hear about it or get the entire conversation history pasted into their prompts. That breaks in three ways. Agents act on stale or contradictory information. Prompts grow with every step, so cost climbs and the relevant facts get buried. And when something goes wrong, nobody can say which piece of information caused a decision. A crashed or restarted agent starts from zero.
@@ -47,16 +47,20 @@ Seven executable scenarios demonstrate it:
 - **Context search:** `context_search` is the only way agents get context. Meko's relevance scores and `match_quality` bands are shown in the UI for each retrieval.
 - **Conversations and traces:** one Meko conversation per agent session (`conversation_create` with `session_id`), and per-agent turn summaries with reasoning via `conversation_add_message`.
 - **Session isolation with shared knowledge:** each agent writes under its own `agent_id`, and searches span all agents' memories, so knowledge is shared while authorship stays traceable.
+- **Knowledge base:** the North Pole Operations Handbook is uploaded to the datapack's Meko knowledge base; `context_search` returns handbook sections next to memories, and decisions cite them as evidence.
+- **Artifacts:** Audit & Compliance stores each mission's audit report with `artifact_put`; it reads back from a new process (`docs/meko-persistence-check.txt`).
+- **Token tracking and learning:** each retrieval's estimated prompt size is recorded with `track_token_usage`, and the Datapack tab shows Meko's `selflearning_status` (searches, match quality, open to-dos).
 - **Resilience:** timeouts, bounded retries, explicit degraded mode, and no retries on quota or auth errors. The UI badge shows LIVE MEKO only after a successful `datapack_describe`; the offline development adapter is always labelled "DEV ADAPTER · NOT MEKO".
 
 ### Measurable results
-Measured on live Meko Cloud on Dec 25, 2026. Reproducible with `npm run bench`.
-- Estimated prompt size: 1,840 tokens with targeted Meko retrieval vs 44,121 with full history in one global-delivery mission (−95.8%).
-- Retrieval accuracy on 10 labelled questions: recall@1 0.9, recall@5 1.0, MRR 0.95 (keyword baseline: 0.8 / 0.9 / 0.825).
-- `context_search` latency: p50 559 ms.
+Measured on live Meko Cloud on Dec 26, 2026 (UTC). Reproducible with `npm run bench`; raw data in `benchmarks/results.json`.
+- Estimated prompt size, averaged over repeated global-delivery missions: 1,616 tokens with targeted Meko retrieval vs 73,460 with the full history (−97.8%). Keyword baseline without Meko, 10 runs: 3,143 vs 59,714 (−94.7%).
+- Output quality stays equal: 7 objective mission checks score 1.0 on every run, with and without Meko.
+- Retrieval accuracy on 10 labelled questions: recall@1 0.9, recall@5 0.9, MRR 0.90 (keyword baseline: 0.8 / 0.9 / 0.825). The one miss is correct versioning: the expected fact now exists only in a superseded version.
+- `context_search` latency: p50 1,150 ms.
 - Persistence: a cold restart in a new process recalled 4 of 4 prior decisions and preferences. A restarted Logistics agent recalled Santa's approved reroute. A doctrine stored in one mission decided a later one.
 - Failure recovery: after three timeouts, Logistics planned from three hazards remembered in Meko.
-- Tests: 23 unit and integration tests, and 13 headless browser checks passing against live Meko.
+- Tests: 27 unit and integration tests; 21 headless browser checks against the production deployment with a live Meko mission; 58 control checks covering every button and tab on desktop, tablet and phone.
 
 Methodology: the agents' decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are estimated prompt sizes, measured with a cl100k-compatible tokenizer, not billed model usage. Full details are in `docs/BENCHMARK-METHODOLOGY.md`.
 
@@ -64,7 +68,7 @@ Methodology: the agents' decisions are deterministic and rule-based (no LLM call
 Browser dashboard (vanilla JS, 2D canvas globe with Natural Earth data, d3) → Node/TypeScript API (zod-validated contracts, correlation IDs, run lock, rate limits, caching) → mission runtime (eight agent sessions with retries, timeouts and health) → `ContextStore` interface → Meko Cloud via MCP Streamable HTTP (`mcp.mekodata.ai/mcp`), with REST for datapack bootstrap. Diagram: `docs/ARCHITECTURE.md`.
 
 ### Tech stack
-TypeScript, Node.js, Meko (MCP + REST) on YugabyteDB, @modelcontextprotocol/sdk, zod, gpt-tokenizer, d3, topojson-client, Natural Earth (world-atlas), Vitest, Playwright (headless), Vercel.
+TypeScript, Node.js, Meko (MCP + REST) on YugabyteDB, @modelcontextprotocol/sdk, zod, gpt-tokenizer, d3, topojson-client, Natural Earth (world-atlas), Vitest, Playwright (headless). Self-hosted on macOS (launchd) behind a Cloudflare Tunnel.
 
 ### Challenges
 On a fresh Meko account, every MCP tool required a `conversation_id`, while `conversation_create` required a `datapack_id`, and datapack creation had been returning HTTP 500. We solved it with the documented REST endpoint `POST /api/v1/datapacks`, then ran everything over MCP. We also had to handle Meko's asynchronous indexing, so recall paths retry briefly, and its free-tier lifetime quotas, so the app uses caching, rate limits and labelled recorded replays.
@@ -74,7 +78,7 @@ On a fresh Meko account, every MCP tool required a `conversation_id`, while `con
 - Weather, logistics and all recipients are synthetic and fictional.
 - The benchmark is small (10 labelled questions, one mission) and synthetic.
 - Public live runs are rate-limited to protect Meko free-tier quotas; recorded live runs are clearly labelled.
-- The Meko knowledge base, promotion to collective memory, and self-learning tools are not used yet.
+- Promotion to collective memory is not used yet; self-learning is read-only (status shown, no to-dos acted on).
 
 ### Originality
 Built from scratch for ContextCon on Dec 25–26, 2026, by Angela Nelson (DaCameraGirl) with AI-assisted development. It doesn't fork any existing project. Open-source dependencies are listed in the README. Synthetic data only.

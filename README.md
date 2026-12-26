@@ -91,9 +91,14 @@ Without a key, set `SANTAOPS_CONTEXT_BACKEND=dev`. The UI then shows an amber **
 | Suite | Command | Status |
 |---|---|---|
 | Unit (agent logic, codec, policies) | `npm run test:unit` | 10 passing |
-| Integration (all scenarios, determinism, persistence across store instances, API contract) | `npm run test:integration` | 13 passing |
-| Browser E2E (headless Edge: operator gate, live mission, knowledge + artifact evidence, labelled replay, conflict, restart, console, mobile) | `npm run test:e2e` | 21 checks passing against live Meko |
+| Integration (all scenarios, determinism, persistence across store instances, API contract, self-hosted server: Cloudflare client IP, cap kept across restart, liveness, directory-path crash fix) | `npm run test:integration` | 17 passing |
+| Browser E2E (headless Edge: operator gate, live mission, knowledge + artifact evidence, labelled replay, conflict, restart, console, mobile) | `npm run test:e2e` | 21 checks passing against the production deployment and live Meko |
+| Every control (7 live + 7 replay buttons, speed, 6 tabs) on desktop, tablet and phone, public visitor, no Meko calls | `node tests/e2e/controls.mjs` | 58 checks passing against production |
 | Live Meko probe | `npm run meko:probe` | write + cross-agent read-back verified, `docs/meko-probe.json` |
+
+## Production
+
+Live at **https://santaops.compassultra.com**. It is self-hosted on the CheetahCloud macOS host behind the existing Cloudflare Tunnel, isolated under launchd with automatic restart and monitoring. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). For production, `npm run build` then `npm start` runs the compiled server.
 
 ## Protecting the Meko quota: live runs vs recorded replays
 

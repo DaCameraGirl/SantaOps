@@ -192,3 +192,6 @@ ol.ev li { margin: 3px 0; }
 .lock { display: inline-block; margin-top: 4px; font: 500 10px var(--font-mono); color: var(--warn); }
 .feats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .feats span { font: 500 10.5px var(--font-mono); padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(111,211,168,.45); color: var(--ok); }
+.card code, .rec code { word-break: break-all; overflow-wrap: anywhere; }
+.learn { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; margin: 0 0 10px; color: var(--silver-dim); }
+.learn strong { color: #fff; font-family: var(--font-mono); }

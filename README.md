@@ -19,24 +19,25 @@ Built for **ContextCon: Remember Everything** (Meko by YugabyteDB × HackerEarth
 | Conflict resolution | Two agents disagree on Berlin weather; the domain-authority rule keeps Weather Intelligence's value | `conflicting-intel.log` |
 | Failure recovery | Weather agent times out 3×, retries then degrades; Logistics plans from hazards remembered in Meko | `agent-failure.log` |
 | Traceable decisions | Every decision lists the Meko memory IDs that influenced it; each agent session is a Meko conversation | Decision audit tab |
-| Token efficiency | Measured per retrieval with a real tokenizer, against sending the full history | `benchmarks/results.json` |
+| Token efficiency | Estimated per retrieval with a real tokenizer vs full history; recorded in Meko via `track_token_usage` | `benchmarks/results.json` |
+| Shared knowledge | North Pole Operations Handbook uploaded to the Meko knowledge base; agents cite sections as evidence | `knowledge/`, Decision audit tab |
+| Artifacts | Audit & Compliance stores each mission's audit report with `artifact_put`; read back from a new process | `docs/meko-persistence-check.txt` |
 
 ## Measured results (reproducible: `npm run bench`)
 
-From `benchmarks/results.json` (live Meko, datapack `SantaOps`, seed 2026, tokenizer `gpt-tokenizer`, cl100k-compatible):
+From `benchmarks/results.json` (live Meko, datapack `SantaOps`, seed 2026, tokenizer `gpt-tokenizer`, cl100k-compatible), Dec 26, 2026 UTC:
 
 | Metric | Live Meko | Keyword dev baseline |
 |---|---|---|
-| Prompt tokens, global-delivery mission (10 retrievals) | **1,840** targeted vs 44,121 full history (**−95.8%**) | 1,243 vs 31,620 (−96.1%) |
-| Retrieval recall@1 (10 labelled questions) | **0.9** | 0.8 |
-| Retrieval recall@5 | **1.0** | 0.9 |
-| Mean reciprocal rank | **0.95** | 0.825 |
-| `context_search` latency p50 | 559 ms | n/a (in-process) |
+| Runs of the global-delivery mission | 10 (1 headline + 9 repeats) | 10 |
+| Avg estimated prompt tokens per mission, targeted vs full history | **1,616 vs 73,460 (−97.8%)** | 3,143 vs 59,714 (−94.7%) |
+| Mission quality score (7 objective checks, same for both) | **1.0** on every run | 1.0 |
+| Retrieval recall@1 / recall@5 / MRR (10 labelled questions) | **0.9 / 0.9 / 0.90** | 0.8 / 0.9 / 0.825 |
+| `context_search` latency p50 | 1,150 ms | in-process |
 
-**Methodology (important):** agent decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are **estimated prompt sizes**, not billed model usage. See [docs/BENCHMARK-METHODOLOGY.md](docs/BENCHMARK-METHODOLOGY.md).
+**Methodology (important):** agent decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are **estimated prompt sizes**, not billed model usage; they are also recorded per agent in Meko with `track_token_usage`, labelled `model: estimate:cl100k-prompt`. The full-history baseline includes the handbook, all SantaOps records and all mission events. See [docs/BENCHMARK-METHODOLOGY.md](docs/BENCHMARK-METHODOLOGY.md).
 
-Notes: the full-history baseline is what each agent would get if the whole ledger and event log were sent instead of targeted retrieval. The Meko datapack also held records from earlier runs (a noisier corpus) while the baseline was seeded fresh; Meko still ranked better. Labelled questions use natural language that does not repeat the record keys. These are our measurements on synthetic data, not general claims.
-
+**Regression found and fixed:** after the knowledge base and many versions were added, live recall@5 fell to 0.6 and mission quality to 0.86, because superseded versions were filling the top results. Retrieval now over-fetches and keeps the top current records, while old versions stay in Meko for audit. Quality is back to 1.0. The one remaining miss ("Why was Sydney airspace a problem?" → `weather:AU`) is correct versioning: two scenarios alternately rewrite `weather:AU`, and its current version (v7) is a blizzard, so the airspace closure only exists in superseded history. We did not change the question or its expected answer. An earlier Dec 25 run, before this churn, measured recall@5 1.0.
 ## Architecture
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram and design decisions, and [docs/MEKO-INTEGRATION.md](docs/MEKO-INTEGRATION.md) for exactly which Meko tools are used and why.
@@ -91,13 +92,13 @@ Without a key, set `SANTAOPS_CONTEXT_BACKEND=dev`. The UI then shows an amber **
 |---|---|---|
 | Unit (agent logic, codec, policies) | `npm run test:unit` | 10 passing |
 | Integration (all scenarios, determinism, persistence across store instances, API contract) | `npm run test:integration` | 13 passing |
-| Browser E2E (headless Edge/Chromium: live mission, tabs, labelled replay, conflict, restart, console, mobile overflow) | `npm run test:e2e` | 13 checks passing against live Meko |
+| Browser E2E (headless Edge: operator gate, live mission, knowledge + artifact evidence, labelled replay, conflict, restart, console, mobile) | `npm run test:e2e` | 21 checks passing against live Meko |
 | Live Meko probe | `npm run meko:probe` | write + cross-agent read-back verified, `docs/meko-probe.json` |
 
 ## Protecting the Meko quota: live runs vs recorded replays
 
 Meko's Free plan has a lifetime allowance of about 1,000 `context_search` calls, so:
-- **Run live** executes the mission on the server against Meko. It is rate-limited by a global cooldown, a per-client cooldown and a daily cap (`SANTAOPS_RUN_COOLDOWN_MS`, `SANTAOPS_CLIENT_COOLDOWN_MS`, `SANTAOPS_DAILY_RUN_CAP`), and can be switched off with `SANTAOPS_LIVE_RUNS=off`.
+- **Run live** executes the mission on the server against Meko. In production it requires an operator token (`SANTAOPS_OPERATOR_TOKEN`, sent as `x-santaops-operator`; open the site once with `?operator=<token>`), which holds across serverless instances and cold starts. Public visitors and judges see every scenario as a labelled recorded live run. Live runs are also rate-limited by a global cooldown, a per-client cooldown and a daily cap (`SANTAOPS_RUN_COOLDOWN_MS`, `SANTAOPS_CLIENT_COOLDOWN_MS`, `SANTAOPS_DAILY_RUN_CAP`), and can be switched off with `SANTAOPS_LIVE_RUNS=off`.
 - **Replay recorded** plays a run previously recorded live on Meko (`public/recordings/*.json`, made by `scripts/record-demos.ts`, which refuses to record unless Meko is live). The UI labels it `RECORDED LIVE MEKO RUN · <time> · <mission id> · replay, no new Meko calls`.
 - Health and datapack listings are cached server-side (30 s and 120 s), and the cache is invalidated after every live mission.
 
@@ -109,7 +110,7 @@ Meko's Free plan has a lifetime allowance of about 1,000 `context_search` calls,
 
 ## Demo video
 
-`docs/video/santaops-demo.mp4` (2 min 30 s, captioned, recorded headless against live Meko).
+`docs/video/santaops-demo.mp4` (2 min 21 s, captioned; the main mission runs live on Meko, and the conflict and cold-restart segments are labelled recorded live runs).
 
 ## License
 

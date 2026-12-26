@@ -2,6 +2,8 @@
 
 Eight cooperating AI agents run Christmas Eve logistics on **one shared, persistent context in [Meko](https://docs.mekodata.ai/)** (Yugabyte's context engine, built on YugabyteDB). Agents never pass full histories to each other. They write versioned, provenance-tagged memories to a Meko datapack and pull back only the slice they need with `context_search`. When an agent crashes, restarts or a new mission starts days later, the context is still there.
 
+**Live app:** pending production deploy (see docs/release/OWNER-ACTIONS.md) · **Demo video:** `docs/video/santaops-demo.mp4` (2:30)
+
 Built for **ContextCon: Remember Everything** (Meko by YugabyteDB × HackerEarth). It fits Theme 07 (Best auditability) and Theme 08 (Token efficiency).
 
 ![Command center](docs/screenshots/desktop-mission-complete.png)
@@ -30,6 +32,8 @@ From `benchmarks/results.json` (live Meko, datapack `SantaOps`, seed 2026, token
 | Retrieval recall@5 | **1.0** | 0.9 |
 | Mean reciprocal rank | **0.95** | 0.825 |
 | `context_search` latency p50 | 559 ms | n/a (in-process) |
+
+**Methodology (important):** agent decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are **estimated prompt sizes**, not billed model usage. See [docs/BENCHMARK-METHODOLOGY.md](docs/BENCHMARK-METHODOLOGY.md).
 
 Notes: the full-history baseline is what each agent would get if the whole ledger and event log were sent instead of targeted retrieval. The Meko datapack also held records from earlier runs (a noisier corpus) while the baseline was seeded fresh; Meko still ranked better. Labelled questions use natural language that does not repeat the record keys. These are our measurements on synthetic data, not general claims.
 
@@ -87,8 +91,15 @@ Without a key, set `SANTAOPS_CONTEXT_BACKEND=dev`. The UI then shows an amber **
 |---|---|---|
 | Unit (agent logic, codec, policies) | `npm run test:unit` | 10 passing |
 | Integration (all scenarios, determinism, persistence across store instances, API contract) | `npm run test:integration` | 13 passing |
-| Browser E2E (headless Edge/Chromium: mission, tabs, conflict, restart, console, mobile overflow) | `npm run test:e2e` | 12 checks passing against live Meko |
+| Browser E2E (headless Edge/Chromium: live mission, tabs, labelled replay, conflict, restart, console, mobile overflow) | `npm run test:e2e` | 13 checks passing against live Meko |
 | Live Meko probe | `npm run meko:probe` | write + cross-agent read-back verified, `docs/meko-probe.json` |
+
+## Protecting the Meko quota: live runs vs recorded replays
+
+Meko's Free plan has a lifetime allowance of about 1,000 `context_search` calls, so:
+- **Run live** executes the mission on the server against Meko. It is rate-limited by a global cooldown, a per-client cooldown and a daily cap (`SANTAOPS_RUN_COOLDOWN_MS`, `SANTAOPS_CLIENT_COOLDOWN_MS`, `SANTAOPS_DAILY_RUN_CAP`), and can be switched off with `SANTAOPS_LIVE_RUNS=off`.
+- **Replay recorded** plays a run previously recorded live on Meko (`public/recordings/*.json`, made by `scripts/record-demos.ts`, which refuses to record unless Meko is live). The UI labels it `RECORDED LIVE MEKO RUN · <time> · <mission id> · replay, no new Meko calls`.
+- Health and datapack listings are cached server-side (30 s and 120 s), and the cache is invalidated after every live mission.
 
 ## Security and data
 
@@ -102,4 +113,4 @@ Without a key, set `SANTAOPS_CONTEXT_BACKEND=dev`. The UI then shows an amber **
 
 ## License
 
-Apache-2.0. See [docs/SUBMISSION.md](docs/SUBMISSION.md) for the originality statement and known limitations.
+Apache-2.0. See [docs/SUBMISSION.md](docs/SUBMISSION.md) and [docs/HACKEREARTH-ANSWERS.md](docs/HACKEREARTH-ANSWERS.md) for the originality statement and known limitations.

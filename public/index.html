@@ -34,7 +34,7 @@
   <main id="main" class="grid">
     <section class="panel scenarios" aria-labelledby="scnTitle">
       <h2 id="scnTitle">Mission scenarios</h2>
-      <p class="hint">Each run executes for real on the server. Agents read and write the shared datapack; the console replays the recorded event stream.</p>
+      <p class="hint">“Run live” executes the mission on the server against the live Meko datapack (rate-limited to protect the free-tier quota). “Replay recorded” plays back a labelled, previously recorded live Meko run without new Meko calls.</p>
       <ul id="scenarioList" class="scenario-list"></ul>
       <div class="replay-controls">
         <label for="speed">Replay speed</label>
@@ -50,6 +50,7 @@
       <div class="globe-wrap">
         <canvas id="globe" role="img" aria-label="Globe showing delivery regions, routes and hazards"></canvas>
         <div id="missionBanner" class="mission-banner" hidden></div>
+        <div id="replayLabel" class="replay-label" role="status" hidden></div>
       </div>
       <ol id="routeTable" class="route-table" aria-label="Route status"></ol>
     </section>

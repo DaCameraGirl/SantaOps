@@ -182,3 +182,6 @@ table.dp th { color: var(--silver-dim); font-weight: 500; position: sticky; top:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.scenario-list .scn { display: grid; gap: 4px; }
+.scenario-list button.replay { padding: 5px 10px; font-size: 11.5px; color: var(--gold); background: transparent; border-style: dashed; text-align: center; }
+.replay-label { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 5px 12px; border-radius: 6px; background: rgba(230,196,122,.14); border: 1px solid var(--gold); color: var(--gold); font: 500 11px var(--font-mono); white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }

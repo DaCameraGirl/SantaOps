@@ -47,6 +47,8 @@ evidence.crossAgentReadBack = found;
 console.log(found ? "OK   cross-agent read-back: written by memory-context, found by audit-compliance" : "FAIL read-back not found yet");
 evidence.status = status;
 mkdirSync("docs", { recursive: true });
-writeFileSync("docs/meko-probe.json", JSON.stringify(evidence, null, 2));
+// Redact account identity (emails, owner names, user ids) before writing evidence that may be published.
+const redact = (k: string, v: unknown) => (/email|owner_name|user_id|user_name/i.test(k) ? "[redacted]" : v);
+writeFileSync("docs/meko-probe.json", JSON.stringify(evidence, redact, 2));
 await store.close();
 process.exit(found ? 0 : 1);

@@ -1,0 +1,83 @@
+# HackerEarth submission answers (copy-ready, DRAFT, not submitted)
+
+Paste each block into the matching HackerEarth field. Fill the bracketed links once they exist.
+
+---
+
+### Project name
+SantaOps: The North Pole Intelligence Command Center
+
+### Tagline
+Eight AI agents run Christmas Eve on one shared Meko memory. Less context, the right context, and every decision traced.
+
+### Theme
+07 Best auditability (primary). Also relevant: 08 Token efficiency, and the "Best use of shared memory" award.
+
+### Links
+- Live app: [VERCEL_URL]
+- Repository: https://github.com/DaCameraGirl/SantaOps
+- Demo video (2:30): [VIDEO_URL]
+
+### Problem statement
+Multi-agent systems forget. Each agent keeps its own history, so when one agent learns something (a stock shortage, a customer constraint, a safety rule), the others either never hear about it or get the entire conversation history pasted into their prompts. That breaks in three ways. Agents act on stale or contradictory information. Prompts grow with every step, so cost climbs and the relevant facts get buried. And when something goes wrong, nobody can say which piece of information caused a decision. A crashed or restarted agent starts from zero.
+
+Christmas Eve logistics is a vivid, high-pressure version of this. Inventory, recipient preferences, weather, routing and reindeer capacity are all owned by different specialists, and all change in real time.
+
+### Solution
+SantaOps is a command center where eight specialised agents (Santa Commander, Gift Intelligence, Workshop Operations, Sleigh Logistics, Weather Intelligence, Reindeer Operations, Memory & Context, Audit & Compliance) coordinate through one Meko datapack instead of through each other's histories.
+
+- Every fact, preference, constraint and decision is written once with `memory_add`. Each record carries a structured header: key, version, author agent, mission, correlation ID and evidence IDs.
+- Each agent retrieves only the slice it needs with `context_search`.
+- The Memory & Context agent enforces versioning (the old version is marked superseded with `memory_update`), skips duplicate writes, and resolves conflicts by domain authority, then recency.
+- Audit & Compliance checks every decision has evidence and is reflected in the routes, and writes a human-readable explanation.
+- Each agent session is its own Meko conversation, with reasoning saved through `conversation_add_message`.
+
+Seven executable scenarios demonstrate it:
+1. Main delivery mission: a shortage, a severe Tokyo storm, a reindeer capacity limit, and Santa choosing between competing recommendations.
+2. Conflicting intelligence, resolved by domain authority.
+3. A failed agent, recovered from shared memory.
+4. Duplicate gift detection, including history from a previous mission.
+5. A changing recipient preference, versioned.
+6. Emergency rerouting decided by doctrine stored in an earlier mission.
+7. A cold restart in which every agent starts empty and recovers prior context from Meko.
+
+### How we used Meko
+- **Datapack:** one `SantaOps` datapack shared by all eight agents (created via the Meko REST Datapack API).
+- **Memory:** `memory_add` for every operational fact and decision; `memory_update` to supersede versions; `memory_get_all` for the datapack explorer and baseline.
+- **Context search:** `context_search` is the only way agents get context. Meko's relevance scores and `match_quality` bands are shown in the UI for each retrieval.
+- **Conversations and traces:** one Meko conversation per agent session (`conversation_create` with `session_id`), and per-agent turn summaries with reasoning via `conversation_add_message`.
+- **Session isolation with shared knowledge:** each agent writes under its own `agent_id`, and searches span all agents' memories, so knowledge is shared while authorship stays traceable.
+- **Resilience:** timeouts, bounded retries, explicit degraded mode, and no retries on quota or auth errors. The UI badge shows LIVE MEKO only after a successful `datapack_describe`; the offline development adapter is always labelled "DEV ADAPTER · NOT MEKO".
+
+### Measurable results
+Measured on live Meko Cloud on Dec 25, 2026. Reproducible with `npm run bench`.
+- Estimated prompt size: 1,840 tokens with targeted Meko retrieval vs 44,121 with full history in one global-delivery mission (−95.8%).
+- Retrieval accuracy on 10 labelled questions: recall@1 0.9, recall@5 1.0, MRR 0.95 (keyword baseline: 0.8 / 0.9 / 0.825).
+- `context_search` latency: p50 559 ms.
+- Persistence: a cold restart in a new process recalled 4 of 4 prior decisions and preferences. A restarted Logistics agent recalled Santa's approved reroute. A doctrine stored in one mission decided a later one.
+- Failure recovery: after three timeouts, Logistics planned from three hazards remembered in Meko.
+- Tests: 23 unit and integration tests, and 13 headless browser checks passing against live Meko.
+
+Methodology: the agents' decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are estimated prompt sizes, measured with a cl100k-compatible tokenizer, not billed model usage. Full details are in `docs/BENCHMARK-METHODOLOGY.md`.
+
+### Architecture
+Browser dashboard (vanilla JS, 2D canvas globe with Natural Earth data, d3) → Node/TypeScript API (zod-validated contracts, correlation IDs, run lock, rate limits, caching) → mission runtime (eight agent sessions with retries, timeouts and health) → `ContextStore` interface → Meko Cloud via MCP Streamable HTTP (`mcp.mekodata.ai/mcp`), with REST for datapack bootstrap. Diagram: `docs/ARCHITECTURE.md`.
+
+### Tech stack
+TypeScript, Node.js, Meko (MCP + REST) on YugabyteDB, @modelcontextprotocol/sdk, zod, gpt-tokenizer, d3, topojson-client, Natural Earth (world-atlas), Vitest, Playwright (headless), Vercel.
+
+### Challenges
+On a fresh Meko account, every MCP tool required a `conversation_id`, while `conversation_create` required a `datapack_id`, and datapack creation had been returning HTTP 500. We solved it with the documented REST endpoint `POST /api/v1/datapacks`, then ran everything over MCP. We also had to handle Meko's asynchronous indexing, so recall paths retry briefly, and its free-tier lifetime quotas, so the app uses caching, rate limits and labelled recorded replays.
+
+### Limitations
+- Agents are deterministic rule-based policies, not LLM agents. This is intentional for reproducibility, so token savings are estimates of prompt size.
+- Weather, logistics and all recipients are synthetic and fictional.
+- The benchmark is small (10 labelled questions, one mission) and synthetic.
+- Public live runs are rate-limited to protect Meko free-tier quotas; recorded live runs are clearly labelled.
+- The Meko knowledge base, promotion to collective memory, and self-learning tools are not used yet.
+
+### Originality
+Built from scratch for ContextCon on Dec 25–26, 2026, by Angela Nelson (DaCameraGirl) with AI-assisted development. It doesn't fork any existing project. Open-source dependencies are listed in the README. Synthetic data only.
+
+### Team
+Angela Nelson (solo).

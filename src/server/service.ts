@@ -20,6 +20,19 @@ const recent: MissionResult[] = [];
 
 const COOLDOWN_MS = Number(process.env.SANTAOPS_RUN_COOLDOWN_MS ?? 20_000);
 const DAILY_CAP = Number(process.env.SANTAOPS_DAILY_RUN_CAP ?? 40);
+const PER_CLIENT_MS = Number(process.env.SANTAOPS_CLIENT_COOLDOWN_MS ?? 120_000);
+const LIVE_RUNS = (process.env.SANTAOPS_LIVE_RUNS ?? "on") !== "off";
+const clientLast = new Map<string, number>();
+
+/** Small TTL cache so page views do not spend Meko calls; invalidated after every mission. */
+const cache = new Map<string, { at: number; value: unknown }>();
+async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < ttlMs) return hit.value as T;
+  const value = await fn();
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
 
 export interface ApiResponse {
   status: number;
@@ -31,11 +44,11 @@ function json(status: number, body: unknown, correlationId: string): ApiResponse
   return { status, body, headers: { "content-type": "application/json", "x-correlation-id": correlationId, "cache-control": "no-store" } };
 }
 
-export async function handleApi(method: string, path: string, rawBody: string | undefined): Promise<ApiResponse> {
+export async function handleApi(method: string, path: string, rawBody: string | undefined, client = "local"): Promise<ApiResponse> {
   const cid = randomUUID();
   const t0 = performance.now();
   try {
-    const res = await route(method, path, rawBody, cid);
+    const res = await route(method, path, rawBody, cid, client);
     log.info("api", { cid, method, path, status: res.status, ms: Math.round(performance.now() - t0) });
     return res;
   } catch (e) {
@@ -44,10 +57,10 @@ export async function handleApi(method: string, path: string, rawBody: string | 
   }
 }
 
-async function route(method: string, path: string, rawBody: string | undefined, cid: string): Promise<ApiResponse> {
+async function route(method: string, path: string, rawBody: string | undefined, cid: string, client: string): Promise<ApiResponse> {
   if (method === "GET" && path === "/api/health") {
-    const status = await getStore().status();
-    return json(200, { ok: true, backend: status, running, agents: AGENT_PROFILES, limits: { cooldownMs: COOLDOWN_MS, dailyCap: DAILY_CAP, runsToday: runsToday.n } }, cid);
+    const status = await cached("status", 30_000, () => getStore().status());
+    return json(200, { ok: true, backend: status, running, agents: AGENT_PROFILES, limits: { liveRuns: LIVE_RUNS, cooldownMs: COOLDOWN_MS, clientCooldownMs: PER_CLIENT_MS, dailyCap: DAILY_CAP, runsToday: runsToday.n } }, cid);
   }
   if (method === "GET" && path === "/api/scenarios") {
     return json(200, SCENARIOS.map(({ id, title, description }) => ({ id, title, description })), cid);
@@ -59,7 +72,7 @@ async function route(method: string, path: string, rawBody: string | undefined, 
     return json(200, recent.slice(-5), cid);
   }
   if (method === "GET" && path === "/api/memory") {
-    const records = await getStore().listAll("memory-context");
+    const records = await cached("memory", 120_000, () => getStore().listAll("memory-context"));
     return json(200, { backend: getStore().mode, count: records.length, records: records.slice(-300) }, cid);
   }
   if (method === "GET" && path === "/api/benchmark") {
@@ -76,6 +89,9 @@ async function route(method: string, path: string, rawBody: string | undefined, 
     }
     const def = scenarioById(parsed.scenarioId);
     if (!def) return json(404, { error: "unknown_scenario", correlationId: cid }, cid);
+    if (!LIVE_RUNS) return json(403, { error: "live_runs_disabled", message: "Live runs are paused to protect the Meko quota. Use the recorded live runs.", correlationId: cid }, cid);
+    const lastClient = clientLast.get(client) ?? 0;
+    if (Date.now() - lastClient < PER_CLIENT_MS) return json(429, { error: "client_cooldown", retryAfterMs: PER_CLIENT_MS - (Date.now() - lastClient), correlationId: cid }, cid);
     if (running) return json(409, { error: "mission_in_progress", correlationId: cid }, cid);
     const now = Date.now();
     const day = new Date().toISOString().slice(0, 10);
@@ -84,12 +100,14 @@ async function route(method: string, path: string, rawBody: string | undefined, 
     if (runsToday.n >= DAILY_CAP) return json(429, { error: "daily_cap", message: "Live run budget for today is used; view recorded runs instead.", correlationId: cid }, cid);
     running = true;
     lastRunAt = now;
+    clientLast.set(client, now);
     runsToday.n++;
     try {
       const m = new Mission(getStore(), { scenarioId: def.id, seed: parsed.seed ?? 2026, missionId: `M-${def.id.slice(0, 8)}-${now.toString(36)}` });
       await m.init();
       await def.run(m);
       const result = await m.finish();
+      cache.clear();
       recent.push(result);
       if (recent.length > 10) recent.shift();
       return json(200, result, cid);

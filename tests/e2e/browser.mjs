@@ -25,14 +25,14 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.waitForSelector("#scenarioList button");
-  check((await page.locator("#scenarioList button").count()) === 7, "7 scenarios listed");
+  check((await page.locator('#scenarioList button[data-mode="live"]').count()) === 7, "7 scenarios listed");
   check((await page.locator("#agentList .agent").count()) === 8, "8 agents in roster");
   const badge = await page.textContent("#backendBadge");
   check(/LIVE MEKO|DEV ADAPTER/.test(badge ?? ""), `backend badge shown: ${badge}`);
   await page.screenshot({ path: `${out}/desktop-idle.png` });
 
   await page.evaluate((v) => { document.querySelector("#speed").value = v; }, video ? "3" : "8");
-  await page.click('[data-scn="global-delivery"]');
+  await page.click('[data-scn="global-delivery"][data-mode="live"]');
   await page.waitForFunction(() => /Mission complete/.test(document.querySelector("#missionBanner")?.textContent ?? ""), null, { timeout: 240_000 });
   await page.waitForTimeout(800);
   const feedCount = await page.locator("#feed li").count();
@@ -55,10 +55,11 @@ try {
 
   // conflict scenario
   await page.waitForTimeout(Number(process.env.COOLDOWN_WAIT_MS ?? 0));
-  await page.click('[data-scn="conflicting-intel"]');
+  await page.click('[data-scn="conflicting-intel"][data-mode="replay"]');
   await page.waitForFunction(() => /Conflict resolved/.test(document.querySelector("#missionBanner")?.textContent ?? ""), null, { timeout: 180_000 });
   await page.click('#memTabs [data-tab="conflicts"]');
   await page.waitForFunction(() => /authority: weather-intel/.test(document.querySelector("#conflicts")?.textContent ?? ""), null, { timeout: 10_000 }).catch(() => {});
+  check(/RECORDED LIVE MEKO RUN/.test((await page.textContent("#replayLabel")) ?? ""), "replay is labelled as a recorded live Meko run");
   check(/authority: weather-intel/.test((await page.textContent("#conflicts")) ?? ""), "conflict resolved by domain authority");
   await page.locator(".memory").screenshot({ path: `${out}/memory-conflicts-resolved.png` });
   check(errors.length === 0, `no console errors (${errors.join(" | ")})`);

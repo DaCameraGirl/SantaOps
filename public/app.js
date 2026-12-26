@@ -223,16 +223,19 @@ function renderRoutes() {
   }).join("");
 }
 
-async function runScenario(id, btn) {
+async function runScenario(id, btn, mode = "live") {
   if (state.playing) return;
   document.querySelectorAll(".scenario-list button").forEach((b) => (b.disabled = true));
   btn.setAttribute("aria-busy", "true");
-  $("#missionBanner").hidden = false; $("#missionBanner").textContent = "Agents working on the server…";
+  $("#missionBanner").hidden = false; $("#missionBanner").textContent = mode === "live" ? "Agents working live on Meko…" : "Loading recorded live run…";
   try {
-    const res = await api("/api/missions", { method: "POST", body: JSON.stringify({ scenarioId: id, seed: 2026 }) });
+    const res = mode === "live" ? await api("/api/missions", { method: "POST", body: JSON.stringify({ scenarioId: id, seed: 2026 }) }) : await api(`/recordings/${id}.json`);
+    const rl = $("#replayLabel");
+    if (res.recording) { rl.hidden = false; rl.textContent = `RECORDED LIVE MEKO RUN · ${res.recording.recordedAt.slice(0, 16).replace("T", " ")} UTC · ${res.missionId} · replay, no new Meko calls`; }
+    else { rl.hidden = false; rl.textContent = `LIVE RUN · ${res.missionId} · executed just now on ${res.backend.mode === "meko" ? "Meko" : "the DEV adapter"}`; }
     state.result = res; state.playing = true; state.hazards.clear(); state.routes.clear(); state.flowCounts.clear();
     d3.select("#edges").selectAll("*").remove(); $("#feed").innerHTML = ""; renderAgents(); renderRoutes();
-    setBackend(res.backend);
+    if (!res.recording) setBackend(res.backend);
     for (const e of res.events) {
       applyEvent(e);
       await new Promise((r) => setTimeout(r, reduceMotion ? 60 : 1000 / Number($("#speed").value)));
@@ -240,7 +243,7 @@ async function runScenario(id, btn) {
     for (const r of res.routes) state.routes.set(r.regionId, r);
     renderRoutes(); renderAgents(res.health); renderMemoryTabs(res); loadDatapack();
   } catch (err) {
-    $("#missionBanner").textContent = err.status === 429 ? `Live run budget: ${err.body?.error === "cooldown" ? `cooling down (${Math.ceil((err.body.retryAfterMs || 0) / 1000)}s)` : "daily cap reached"}` : `Mission failed: ${err.message}`;
+    $("#missionBanner").textContent = err.status === 429 || err.status === 403 ? `Live runs are rate-limited to protect the Meko quota (${err.body?.error}${err.body?.retryAfterMs ? `, ${Math.ceil(err.body.retryAfterMs / 1000)}s` : ""}). Use “Replay recorded”.` : `Mission failed: ${err.message}`;
   } finally {
     state.playing = false; state.sleigh = null; btn.removeAttribute("aria-busy");
     document.querySelectorAll(".scenario-list button").forEach((b) => (b.disabled = false));
@@ -312,8 +315,8 @@ $("#memTabs").addEventListener("click", (e) => {
   const [health, world, scenarios, land] = await Promise.all([api("/api/health"), api("/api/world"), api("/api/scenarios"), fetch("/vendor/land-110m.json").then((r) => r.json())]);
   state.agents = health.agents; state.world = world; state.land = topojson.feature(land, land.objects.land);
   setBackend(health.backend); renderAgents(); buildFlow(); renderRoutes();
-  $("#scenarioList").innerHTML = scenarios.map((s) => `<li><button data-scn="${s.id}"><strong>${esc(s.title)}</strong><small>${esc(s.description)}</small></button></li>`).join("");
-  $("#scenarioList").addEventListener("click", (e) => { const b = e.target.closest("button[data-scn]"); if (b) runScenario(b.dataset.scn, b); });
+  $("#scenarioList").innerHTML = scenarios.map((s) => `<li class="scn"><button data-scn="${s.id}" data-mode="live" aria-label="Run ${esc(s.title)} live on Meko"><strong>${esc(s.title)}</strong><small>${esc(s.description)}</small></button><button class="replay" data-scn="${s.id}" data-mode="replay" aria-label="Replay recorded live run of ${esc(s.title)}">▶ Replay recorded</button></li>`).join("");
+  $("#scenarioList").addEventListener("click", (e) => { const b = e.target.closest("button[data-scn]"); if (b) runScenario(b.dataset.scn, b, b.dataset.mode); });
   renderMemoryTabs({ events: [], tokens: [], decisions: [], backend: health.backend });
   loadDatapack();
   window.__santaops = { state, runScenario };

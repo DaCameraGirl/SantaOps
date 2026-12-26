@@ -1,0 +1,44 @@
+[
+  {
+    "id": "global-delivery",
+    "missionId": "REC-global-d-my3ngg88",
+    "recordedAt": "2026-12-25T23:57:04.852Z",
+    "events": 57
+  },
+  {
+    "id": "conflicting-intel",
+    "missionId": "REC-conflict-my3ngu6s",
+    "recordedAt": "2026-12-25T23:57:20.451Z",
+    "events": 18
+  },
+  {
+    "id": "agent-failure",
+    "missionId": "REC-agent-fa-my3nh683",
+    "recordedAt": "2026-12-25T23:57:32.688Z",
+    "events": 19
+  },
+  {
+    "id": "duplicate-gifts",
+    "missionId": "REC-duplicat-my3nhfo2",
+    "recordedAt": "2026-12-25T23:57:39.822Z",
+    "events": 14
+  },
+  {
+    "id": "preference-change",
+    "missionId": "REC-preferen-my3nhl67",
+    "recordedAt": "2026-12-25T23:57:55.003Z",
+    "events": 15
+  },
+  {
+    "id": "emergency-reroute",
+    "missionId": "REC-emergenc-my3nhwvv",
+    "recordedAt": "2026-12-25T23:58:08.126Z",
+    "events": 21
+  },
+  {
+    "id": "restart-recall",
+    "missionId": "REC-restart--my3ni70e",
+    "recordedAt": "2026-12-25T23:58:13.664Z",
+    "events": 15
+  }
+]

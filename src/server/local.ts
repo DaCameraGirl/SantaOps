@@ -20,7 +20,7 @@ createServer(async (req, res) => {
       body += chunk;
       if (body.length > 10_000) return void res.writeHead(413).end();
     }
-    const out = await handleApi(req.method ?? "GET", url.pathname, body);
+    const out = await handleApi(req.method ?? "GET", url.pathname, body, req.socket.remoteAddress ?? "local");
     res.writeHead(out.status, { ...SECURITY, ...out.headers });
     return void res.end(JSON.stringify(out.body));
   }

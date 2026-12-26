@@ -44,7 +44,7 @@ await cap("SantaOps: eight AI agents run Christmas Eve on one shared, persistent
 await cap("The badge is a real health check: LIVE MEKO means connected to Meko Cloud over MCP"); await wait(4000);
 await page.evaluate(() => (document.querySelector("#speed").value = "2"));
 await cap("Running the Christmas Eve Global Delivery mission live, on the server"); await wait(1500);
-await page.click('[data-scn="global-delivery"]');
+await page.click('[data-scn="global-delivery"][data-mode="live"]');
 await page.waitForFunction(() => /Mission complete/.test(document.querySelector("#missionBanner")?.textContent ?? ""), null, { timeout: 300000 });
 await wait(1500);
 await page.evaluate(() => document.querySelector(".memory").scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -57,7 +57,7 @@ for (const [tab, text, ms] of [
 ]) { await page.click(`#memTabs [data-tab="${tab}"]`); await cap(text); await wait(ms); }
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
 await cap("Now a conflict: a stale feed says Berlin is clear, Weather Intelligence says ice storm"); await wait(2500);
-await page.click('[data-scn="conflicting-intel"]');
+await page.click('[data-scn="conflicting-intel"][data-mode="live"]');
 await page.waitForFunction(() => /Conflict resolved/.test(document.querySelector("#missionBanner")?.textContent ?? ""), null, { timeout: 200000 });
 await wait(800);
 await page.evaluate(() => document.querySelector(".memory").scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -65,7 +65,7 @@ await page.click('#memTabs [data-tab="conflicts"]');
 await cap("Versions and conflicts: the authoritative agent wins, the stale value is superseded in Meko"); await wait(6000);
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
 await cap("Finally, a cold restart: every agent starts a brand-new session with no local memory"); await wait(2500);
-await page.click('[data-scn="restart-recall"]');
+await page.click('[data-scn="restart-recall"][data-mode="live"]');
 await page.waitForFunction(() => /Restart recall complete/.test(document.querySelector("#missionBanner")?.textContent ?? ""), null, { timeout: 200000 });
 await cap((await page.textContent("#feed li:nth-child(2)"))?.includes("4/4") ? "Cold restart recalled 4 of 4 prior decisions and preferences from Meko" : "Cold restart recall complete"); await wait(5000);
 await cap("SantaOps: shared memory makes eight agents behave like one organisation. Built on Meko + YugabyteDB."); await wait(5000);

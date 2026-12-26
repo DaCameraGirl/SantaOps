@@ -8,7 +8,8 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
   if (typeof req.body === "string") body = req.body;
   else if (req.body && typeof req.body === "object") body = JSON.stringify(req.body);
   else for await (const c of req) body += c;
-  const out = await handleApi(req.method ?? "GET", url.pathname, body);
+  const ip = String(req.headers["x-forwarded-for"] ?? req.socket?.remoteAddress ?? "anon").split(",")[0]!.trim();
+  const out = await handleApi(req.method ?? "GET", url.pathname, body, ip);
   res.writeHead(out.status, { "x-content-type-options": "nosniff", ...out.headers });
   res.end(JSON.stringify(out.body));
 }

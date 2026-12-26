@@ -4,7 +4,7 @@
 | Requirement | Status |
 |---|---|
 | Uses Meko as the context layer, on YugabyteDB | Done: live Meko Cloud datapack `SantaOps` |
-| Demo video under 5 minutes | Done: `docs/video/santaops-demo.mp4` (2:21, captioned). Upload to YouTube/Drive (owner action) |
+| Demo video under 5 minutes | Done: `docs/video/santaops-demo.mp4` (2:55, captioned). Upload to YouTube/Drive (owner action) |
 | Public or open-source GitHub repo with setup instructions | Repo is **private** until Angela approves; README has setup |
 | Documentation: architecture and Meko usage (optional) | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md` |
 | Measured token or relevance numbers (optional) | `benchmarks/results.json`, summarised in README |

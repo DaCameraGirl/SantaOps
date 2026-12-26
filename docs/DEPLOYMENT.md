@@ -1,9 +1,9 @@
 # Production deployment (self-hosted)
 
-Production runs on Angela's existing CheetahCloud host, a macOS machine, and is published through the existing Cloudflare Tunnel as **https://santaops.compassultra.com**. There is no Vercel or other hosted platform.
+Production runs on the owner's self-hosted macOS server and is published through the existing Cloudflare Tunnel as **https://santaops.compassultra.com**. There is no third-party hosting platform.
 
 ```
-Visitor ──HTTPS──▶ Cloudflare edge ──tunnel──▶ cloudflared (CheetahCloud production VM)
+Visitor ──HTTPS──▶ Cloudflare edge ──tunnel──▶ cloudflared (production VM on the host)
                                                    │ http://127.0.0.1:3120
                                        SSH reverse forward (com.angela.santaops.origin-tunnel)
                                                    ▼
@@ -23,8 +23,8 @@ HTTPS terminates at Cloudflare. The app never listens on a public interface: it 
 | Node runtime | Own copy in `~/SantaOps/runtime` (Node 22) | No |
 | Settings and secrets | `~/SantaOps/app.env`, mode 600 | No |
 | Processes | launchd `com.angela.santaops`, `.origin-tunnel`, `.monitor` | No |
-| Ports | host 127.0.0.1:3200, VM 127.0.0.1:3120 | Own ports; neighbours use 3100 and 3110 |
-| Tunnel | existing `cheetahcloud` tunnel, one extra public hostname | Shared tunnel, own hostname |
+| Ports | host 127.0.0.1:3200, VM 127.0.0.1:3120 | Own ports |
+| Tunnel | existing Cloudflare tunnel, one extra public hostname | Shared tunnel, own hostname |
 
 Deploying, restarting or rolling back SantaOps only touches these items. The scripts never restart the VM, cloudflared or another app.
 
@@ -54,11 +54,11 @@ The file is copied to the host over SSH and never printed, logged or committed.
 1. On the build machine, archive the commit being deployed and copy it to the host: `git archive --format=tar -o release.tar HEAD`. Record the SHA-256 and check it on the host.
 2. On the host, run `sh ~/SantaOps/ops/deploy-release.sh release.tar <commit>`. The script extracts to `releases/<commit>-<time>`, runs `npm ci`, the typecheck, the build and the tests (dev backend, no Meko calls), switches `current` atomically, restarts and checks health. If the health check fails, it rolls back automatically. It keeps the five newest releases.
 3. To roll back by hand: `sh ~/SantaOps/ops/deploy-release.sh --rollback`.
-4. One-time setup on a new host: `sh deploy/imac/install.sh` (after installing `app.env`).
+4. One-time setup on a new host: create `~/SantaOps/host.env` with `SANTAOPS_VM` (the Lima VM that runs cloudflared) and `SANTAOPS_NODE_SRC` (an existing Node 22 directory), install `app.env`, then run `sh deploy/imac/install.sh`.
 
 ## Public hostname (Cloudflare, one time)
 
-In Cloudflare Zero Trust, go to Networks, then Tunnels. Open the existing tunnel **cheetahcloud** and add a public hostname. Don't create a new tunnel.
+In Cloudflare Zero Trust, go to Networks, then Tunnels. Open the existing tunnel and add a public hostname. Don't create a new tunnel.
 
 | Field | Value |
 |---|---|

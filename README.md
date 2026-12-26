@@ -111,7 +111,7 @@ Without a key, set `SANTAOPS_CONTEXT_BACKEND=dev`. The UI then shows an amber **
 
 ## Production
 
-Live at **https://santaops.compassultra.com**. It is self-hosted on the CheetahCloud macOS host behind the existing Cloudflare Tunnel, isolated under launchd with automatic restart and monitoring. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). For production, `npm run build` then `npm start` runs the compiled server.
+Live at **https://santaops.compassultra.com**. It is self-hosted on a macOS server behind a Cloudflare Tunnel, isolated under launchd with automatic restart and monitoring. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). For production, `npm run build` then `npm start` runs the compiled server.
 
 ## Protecting the Meko quota: live runs vs recorded replays
 

@@ -18,7 +18,7 @@ Review of every tracked file (95 files) and the full Git history before the repo
 | Generated artifacts | Committed on purpose as evidence: `benchmarks/`, `public/recordings/`, `docs/screenshots/`, `docs/video/santaops-demo.mp4` (9.5 MB). Raw recordings, `dist/`, `.data/`, `artifacts/` and `node_modules/` are git-ignored. |
 | Third-party code | `public/vendor/` contains d3, topojson-client (ISC) and Natural Earth data via world-atlas (public domain), with their headers. The project license is Apache-2.0. |
 
-## Owner choices before going public (not defects)
+## Follow-up (Dec 26, 2026, approved by the owner)
 
-- `AGENTS.md` is the agents' working checkpoint. It names Angela's other projects and machines in its standing rules. Nothing in it is secret, but you may prefer to trim those lines for the public copy.
-- `docs/release/OWNER-ACTIONS.md` mentions a HackerEarth support ticket number.
+- Public docs no longer name the owner's other projects or machines, or a support ticket. Host-specific names moved to the private `~/SantaOps/host.env`.
+- History cleanup done: the personal email was replaced with the GitHub noreply address, and the Meko account fields in old probe files were redacted. A verified private backup of the original history is kept outside the repository.

@@ -8,7 +8,7 @@
 | Public or open-source GitHub repo with setup instructions | Repo is **private** until Angela approves; README has setup |
 | Documentation: architecture and Meko usage (optional) | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md` |
 | Measured token or relevance numbers (optional) | `benchmarks/results.json`, summarised in README |
-| Live URL (not required by the rules; hosting is unrestricted) | https://santaops.compassultra.com, self-hosted on the CheetahCloud iMac behind the existing Cloudflare Tunnel. Goes public when Angela adds the hostname (OWNER-ACTIONS) |
+| Live URL (not required by the rules; hosting is unrestricted) | https://santaops.compassultra.com, self-hosted on a macOS server behind a Cloudflare Tunnel. Goes public when Angela adds the hostname (OWNER-ACTIONS) |
 | Theme 08 deliverable: at least 10 runs with and without Meko, plus a comparison table | Done: 10 keyword-baseline runs and 10 live Meko runs, table in README and `benchmarks/results.json` |
 
 ## Final package

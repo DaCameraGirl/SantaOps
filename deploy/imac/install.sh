@@ -7,7 +7,9 @@ mkdir -p "$home/releases" "$home/logs" "$home/state" "$home/ops" "$home/runtime"
 chmod 700 "$home" "$home/state"
 # Own copy of the existing verified Node 22 runtime (no download, not shared with other apps).
 if [ ! -x "$home/runtime/node/bin/node" ]; then
-  src=$(readlink -f "$HOME/.cheetah-runtime/node" 2>/dev/null || echo "$HOME/.cheetah-runtime/node")
+  [ -f "$home/host.env" ] && . "$home/host.env"
+  : "${SANTAOPS_NODE_SRC:?set SANTAOPS_NODE_SRC (an existing Node 22 directory) in ~/SantaOps/host.env}"
+  src=$(readlink -f "$SANTAOPS_NODE_SRC" 2>/dev/null || echo "$SANTAOPS_NODE_SRC")
   cp -R "$src" "$home/runtime/$(basename "$src")"; ln -sfn "$(basename "$src")" "$home/runtime/node"
 fi
 "$home/runtime/node/bin/node" -v

@@ -1,5 +1,5 @@
 import { randomUUID, timingSafeEqual, createHash } from "node:crypto";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { createContextStore } from "../context/factory.js";
 import type { ContextStore } from "../context/store.js";
@@ -15,7 +15,18 @@ const getStore = () => (store ??= createContextStore());
 
 let running = false;
 let lastRunAt = 0;
+/** Daily live-run counter. Persisted when SANTAOPS_STATE_FILE is set (self-hosted), so restarts cannot reset the cap. */
+const STATE_FILE = process.env.SANTAOPS_STATE_FILE ?? "";
 let runsToday = { day: "", n: 0 };
+if (STATE_FILE && existsSync(STATE_FILE)) {
+  try { const s = JSON.parse(readFileSync(STATE_FILE, "utf8")); if (typeof s?.day === "string" && Number.isFinite(s?.n)) runsToday = { day: s.day, n: Number(s.n) }; } catch { log.warn("state.unreadable", { file: STATE_FILE }); }
+}
+function saveState() {
+  if (!STATE_FILE) return;
+  try { writeFileSync(STATE_FILE + ".tmp", JSON.stringify(runsToday)); renameSync(STATE_FILE + ".tmp", STATE_FILE); } catch (e) { log.warn("state.write_failed", { error: (e as Error).message }); }
+}
+const startedAt = Date.now();
+const counters = { requests: 0, errors: 0, liveRuns: 0, rejected: 0 };
 const recent: MissionResult[] = [];
 
 const COOLDOWN_MS = Number(process.env.SANTAOPS_RUN_COOLDOWN_MS ?? 20_000);
@@ -59,16 +70,23 @@ export async function handleApi(method: string, path: string, rawBody: string | 
   const cid = randomUUID();
   const t0 = performance.now();
   try {
+    counters.requests++;
     const res = await route(method, path, rawBody, cid, client, operator);
+    if (res.status === 403 || res.status === 429 || res.status === 409) counters.rejected++;
     log.info("api", { cid, method, path, status: res.status, ms: Math.round(performance.now() - t0) });
     return res;
   } catch (e) {
+    counters.errors++;
     log.error("api.error", { cid, method, path, error: (e as Error).message });
     return json(500, { error: "internal_error", message: (e as Error).message, correlationId: cid }, cid);
   }
 }
 
 async function route(method: string, path: string, rawBody: string | undefined, cid: string, client: string, operator?: string): Promise<ApiResponse> {
+  if (method === "GET" && path === "/api/healthz") {
+    // Liveness for the service monitor: never calls Meko, so monitoring spends no quota.
+    return json(200, { ok: true, uptimeS: Math.round((Date.now() - startedAt) / 1000), running, runsToday: runsToday.n, dailyCap: DAILY_CAP, ...counters }, cid);
+  }
   if (method === "GET" && path === "/api/health") {
     const status = await cached("status", 30_000, () => getStore().status());
     return json(200, { ok: true, backend: status, running, agents: AGENT_PROFILES, limits: { liveRuns: LIVE_RUNS, operatorRequired: Boolean(OPERATOR_TOKEN), cooldownMs: COOLDOWN_MS, clientCooldownMs: PER_CLIENT_MS, dailyCap: DAILY_CAP, runsToday: runsToday.n } }, cid);
@@ -124,6 +142,8 @@ async function route(method: string, path: string, rawBody: string | undefined, 
     lastRunAt = now;
     clientLast.set(client, now);
     runsToday.n++;
+    counters.liveRuns++;
+    saveState();
     try {
       const m = new Mission(getStore(), { scenarioId: def.id, seed: parsed.seed ?? 2026, missionId: `M-${def.id.slice(0, 8)}-${now.toString(36)}` });
       await m.init();

@@ -7,7 +7,10 @@ Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going publi
 - Never open visible windows or steal focus on THE BEAST. Background processes: `Start-Process -WindowStyle Hidden` or Win32_Process with ShowWindow=0. Stop only processes you started, by PID.
 - Never touch Angela's other projects/apps (Unreal, Blender, Ollama, Cheetah AI, other repos).
 - Keep resource use low: no GPU-heavy work; headless browser tests only.
-- Secrets live only in `.env` (git-ignored) or Vercel env vars. Never commit or print `MEKO_API_KEY`.
+- Secrets live only in `.env` (git-ignored, THE BEAST) and `~/SantaOps/app.env` (mode 600, CheetahCloud host). Never commit or print `MEKO_API_KEY` or `SANTAOPS_OPERATOR_TOKEN`.
+- Hosting: self-hosted on CheetahCloud behind the existing `cheetahcloud` Cloudflare Tunnel (Angela, Dec 26, 2026). No Vercel: do not create a Vercel project or ask for Vercel authorization. Do not buy domains.
+- Do not open GitHub pull requests on this repo before the history scrub: PR refs would keep the unscrubbed commits forever. Merge locally with `--no-ff` and push `main`.
+- Central ownership register: `DaCameraGirl/CheetahCloud-CICD` `docs/AI-Project-Ownership-and-Merge-Register.md` (record B-02, update by PR per its section 8).
 - Do not claim Meko integration works unless a live run against Meko Cloud succeeded. Dev adapter output is always labelled `backend: "dev"`.
 - Do not represent the entry as submitted until Angela submits it.
 
@@ -28,7 +31,7 @@ Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going publi
 - Free-plan quotas are lifetime: ~1,000 context_search. Avoid unnecessary live runs; prefer dev backend for UI iteration.
 
 ## Progress checkpoint
-- [x] Core, 8 agents, 7 scenarios, Meko + dev stores, API, local server, Vercel function
+- [x] Core, 8 agents, 7 scenarios, Meko + dev stores, API, local server (Vercel function removed Dec 26)
 - [x] Dashboard UI (command center + Memory Intelligence), captioned demo video docs/video/santaops-demo.mp4 (2:30)
 - [x] Tests: 23 unit/integration, 12 browser checks (live), live probe, live benchmark
 - [x] Docs: README, docs/ARCHITECTURE.md, docs/MEKO-INTEGRATION.md, docs/SUBMISSION.md
@@ -36,11 +39,15 @@ Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going publi
 - [x] Release audit: no credentials in history; probe email redacted in tree; history scrub prepared (scripts/release/scrub-history.ps1), NOT run (needs approval)
 - [x] Desktop release folder: %USERPROFILE%\OneDrive\Desktop\SantaOps-Competition-Release (CHECKLIST.md)
 - [x] Release candidate tag: v1.0.0-rc1
-- [ ] Production deploy (Vercel connector authorization pending; env: SANTAOPS_CONTEXT_BACKEND=meko, MEKO_API_KEY, MEKO_DATAPACK_ID, cooldown/cap vars). Deployment URL: pending
-- [ ] Owner: approve making repo public, upload video, submit on HackerEarth (see docs/release/OWNER-ACTIONS.md)
+- [x] Production self-hosted (Dec 26): CheetahCloud host, `~/SantaOps`, launchd `com.angela.santaops` (app, 127.0.0.1:3200), `.origin-tunnel` (reverse SSH into the production VM, 127.0.0.1:3120), `.monitor` (every 2 min). Runbook: docs/DEPLOYMENT.md. Verified: 27/27 tests on the host, 21/21 e2e with a live Meko mission and 58/58 control checks against production through an SSH forward, hard-kill recovery 3 to 6 s (3 rounds), other services untouched.
+- [x] Fixed: static handler crashed the server on directory paths; tsx loader deadlocked on restart (production now runs compiled JS); per-client limit collapsed behind the tunnel (CF-Connecting-IP); daily cap reset on restart (persisted).
+- [ ] Public hostname `santaops.compassultra.com` -> `127.0.0.1:3120` on tunnel `cheetahcloud` (owner, Cloudflare dashboard; the vault token is read-only). Then verify the public URL.
+- [ ] Owner: Cloudflare hostname, approve history scrub, approve going public, upload video, submit on HackerEarth (docs/release/OWNER-ACTIONS.md)
 
 ## Commands
-- `npm run dev` — local server http://127.0.0.1:4747
+- `npm run dev` — local server http://127.0.0.1:4747 (`npm run build && npm start` for production)
+- `sh ~/SantaOps/ops/deploy-release.sh <tar> <commit>` / `--rollback` — on the CheetahCloud host
+- `node tests/e2e/controls.mjs` — every control, three viewports, no Meko calls
 - `npx tsx scripts/run-scenario.ts <id>` — run a scenario in the terminal
 - `npm test` — unit + integration tests
 - `npm run meko:probe` — verify live Meko connectivity

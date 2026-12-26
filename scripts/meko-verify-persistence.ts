@@ -1,0 +1,13 @@
+﻿import { existsSync, readFileSync } from "node:fs"; if (existsSync(".env")) process.loadEnvFile(".env"); process.env.SANTAOPS_LOG="silent";
+const { MekoContextStore } = await import("../src/context/mekoStore.js");
+const rec = JSON.parse(readFileSync("public/recordings/global-delivery.json", "utf8"));
+const art = rec.events.find((e: any) => e.type === "artifact.store").data;
+const s: any = new MekoContextStore({ url: "https://mcp.mekodata.ai/mcp", apiKey: process.env.MEKO_API_KEY!, datapackId: process.env.MEKO_DATAPACK_ID, timeoutMs: 30000, retries: 1 });
+const dp = process.env.MEKO_DATAPACK_ID!;
+const r = await s.call("artifact_get", { datapack_id: dp, conversation_id: await s.conv("audit-compliance", "verify:artifact", dp), content_hash: art.contentHash, agent_id: "audit-compliance" });
+const body = Buffer.from(String(r?.content_base64 ?? ""), "base64").toString("utf8") || String(r?.content ?? r?.text ?? "");
+console.log("artifact", art.filename, "recorded", rec.recording.recordedAt, "-> fetched in new process:", body.split("\n")[0], "| bytes", body.length);
+const H = { Authorization: `Bearer ${process.env.MEKO_API_KEY}`, "User-Agent": "SantaOps/1.0" };
+const d: any = await (await fetch(`https://api.mekodata.ai/api/v1/datapacks/${dp}/knowledge-bases/documents?page=1&page_size=50`, { headers: H })).json();
+console.log("knowledge documents:", JSON.stringify((d?.data?.items ?? d?.data?.documents ?? d?.data ?? []).map?.((x: any) => ({ name: x.filename ?? x.name, state: x.state ?? x.status, chunks: x.chunk_count ?? x.chunks })) ?? d).slice(0, 300));
+await s.close();

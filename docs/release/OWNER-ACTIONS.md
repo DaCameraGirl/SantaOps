@@ -1,8 +1,11 @@
-﻿# Owner-only actions (Angela)
+# Owner-only actions (Angela)
 
-1. Authorize the Vercel connection (prompt sent) so the production deploy can run, or deploy yourself: import DaCameraGirl/SantaOps in Vercel and set env vars `SANTAOPS_CONTEXT_BACKEND=meko`, `MEKO_API_KEY`, `MEKO_DATAPACK_ID=110e3770-c347-4f5b-9631-e713a06fcc91`, `SANTAOPS_RUN_COOLDOWN_MS=30000`, `SANTAOPS_DAILY_RUN_CAP=40`.
-2. Approve making github.com/DaCameraGirl/SantaOps public (required by the rules: public/open-source repo).
-3. Upload docs/video/santaops-demo.mp4 (2:30) to YouTube (unlisted) or Drive and paste the link into HackerEarth.
-4. Review docs/SUBMISSION.md, then submit on HackerEarth before Jan 17, 2027 11:59 PM PT.
-5. Optional: tell HackerEarth ticket #53215278208 / Meko Discord the datapack issue is resolved via the REST API (see docs/MEKO-INTEGRATION.md for a suggested note).
-6. Optional: rotate the Meko API key after judging.
+Updated Dec 26, 2026. Production is self-hosted on CheetahCloud. There is no Vercel step anymore.
+
+1. **Publish the address (2 minutes, Cloudflare dashboard).** In Zero Trust, go to Networks, then Tunnels. Open the existing tunnel **cheetahcloud** and add a public hostname: subdomain `santaops`, domain `compassultra.com`, path empty, type HTTP, URL `127.0.0.1:3120`. Then tell me, and I'll verify https://santaops.compassultra.com end to end. The Cloudflare token we have can only read, so it can't add this.
+2. **Approve the history scrub** (`scripts/release/scrub-history.ps1`) before the repo goes public. No credentials are in any commit. Your Gmail address is still in 3 old versions of `docs/meko-probe.json` and is the author email on 7 commits. The script makes a private backup bundle, rehearses the rewrite in a test copy, and then force-pushes `main` and the tag.
+3. **Approve making github.com/DaCameraGirl/SantaOps public.** The rules require a public or open-source repo. Do this after step 2.
+4. **Upload** `docs/video/santaops-demo.mp4` (2:21) to YouTube (unlisted) or Google Drive (anyone with the link).
+5. **Submit on HackerEarth** before **Jan 17, 2027, 11:59 PM PT**. Paste the answers from `docs/HACKEREARTH-ANSWERS.md` and fill in the video link.
+6. Optional: tell HackerEarth ticket #53215278208 or the Meko Discord that the datapack issue was solved with the REST API.
+7. Optional: rotate the Meko API key after judging. The live-run operator token is in the git-ignored `.env` on THE BEAST and in the iMac's private `~/SantaOps/app.env`.

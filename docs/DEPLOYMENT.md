@@ -1,0 +1,71 @@
+# Production deployment (self-hosted)
+
+Production runs on Angela's existing CheetahCloud host, a macOS machine, and is published through the existing Cloudflare Tunnel as **https://santaops.compassultra.com**. There is no Vercel or other hosted platform.
+
+```
+Visitor ──HTTPS──▶ Cloudflare edge ──tunnel──▶ cloudflared (CheetahCloud production VM)
+                                                   │ http://127.0.0.1:3120
+                                       SSH reverse forward (com.angela.santaops.origin-tunnel)
+                                                   ▼
+                                  SantaOps Node server on the host, 127.0.0.1:3200 only
+                                                   │ MCP over HTTPS, Bearer key
+                                                   ▼
+                                           Meko Cloud (datapack SantaOps)
+```
+
+HTTPS terminates at Cloudflare. The app never listens on a public interface: it binds to loopback, and the only way in is the tunnel.
+
+## Isolation
+
+| Item | SantaOps | Shared with other apps? |
+|---|---|---|
+| App home | `~/SantaOps` (mode 700): `releases/`, `current` symlink, `state/`, `logs/`, `ops/` | No |
+| Node runtime | Own copy in `~/SantaOps/runtime` (Node 22) | No |
+| Settings and secrets | `~/SantaOps/app.env`, mode 600 | No |
+| Processes | launchd `com.angela.santaops`, `.origin-tunnel`, `.monitor` | No |
+| Ports | host 127.0.0.1:3200, VM 127.0.0.1:3120 | Own ports; neighbours use 3100 and 3110 |
+| Tunnel | existing `cheetahcloud` tunnel, one extra public hostname | Shared tunnel, own hostname |
+
+Deploying, restarting or rolling back SantaOps only touches these items. The scripts never restart the VM, cloudflared or another app.
+
+## Settings (`app.env`)
+
+`SANTAOPS_CONTEXT_BACKEND=meko`, `MEKO_API_KEY`, `MEKO_DATAPACK_ID`, `MEKO_MCP_URL`, `HOST=127.0.0.1`, `PORT=3200`, `SANTAOPS_TRUST_PROXY=cloudflare`, `SANTAOPS_STATE_FILE`, `SANTAOPS_OPERATOR_TOKEN`, `SANTAOPS_RUN_COOLDOWN_MS=30000`, `SANTAOPS_CLIENT_COOLDOWN_MS=120000`, `SANTAOPS_DAILY_RUN_CAP=40`, `SANTAOPS_LIVE_RUNS=on`.
+
+The file is copied to the host over SSH and never printed, logged or committed.
+
+## Usage limits
+
+- Live Meko runs need the operator token (`x-santaops-operator`). Public visitors and judges get the labelled recorded live runs, which make no Meko calls.
+- A global cooldown, a per-visitor cooldown and a daily cap also apply. Behind the tunnel the visitor address comes from Cloudflare's `CF-Connecting-IP`. The header is trusted only when `SANTAOPS_TRUST_PROXY=cloudflare` is set and the connection arrives on loopback.
+- The daily counter is saved in `SANTAOPS_STATE_FILE`, so a restart does not reset the cap.
+- Page views only call `datapack_describe` and `memory_get_all`, cached for 30 s and 120 s. They never call `context_search`.
+
+## Monitoring and recovery
+
+- `GET /api/healthz` is a liveness check. It never calls Meko and reports uptime, request, error, rejection and live-run counters.
+- `GET /api/health` shows Meko status (cached) and the active limits.
+- The launchd jobs restart on exit (KeepAlive). The monitor runs every 2 minutes and checks the app and the tunnel origin. After two consecutive failures it restarts only the failing SantaOps job. It writes JSON lines to `logs/monitor.log` and keeps each log under about 2 MB.
+- The tunnel job uses its own SSH connection. Before it reconnects, it ends the stale VM session that still holds port 3120 after a crash.
+- Production runs compiled JavaScript (`npm run build`) instead of a runtime TypeScript loader.
+
+## Deploy, verify, roll back
+
+1. On the build machine, archive the commit being deployed and copy it to the host: `git archive --format=tar -o release.tar HEAD`. Record the SHA-256 and check it on the host.
+2. On the host, run `sh ~/SantaOps/ops/deploy-release.sh release.tar <commit>`. The script extracts to `releases/<commit>-<time>`, runs `npm ci`, the typecheck, the build and the tests (dev backend, no Meko calls), switches `current` atomically, restarts and checks health. If the health check fails, it rolls back automatically. It keeps the five newest releases.
+3. To roll back by hand: `sh ~/SantaOps/ops/deploy-release.sh --rollback`.
+4. One-time setup on a new host: `sh deploy/imac/install.sh` (after installing `app.env`).
+
+## Public hostname (Cloudflare, one time)
+
+In Cloudflare Zero Trust, go to Networks, then Tunnels. Open the existing tunnel **cheetahcloud** and add a public hostname. Don't create a new tunnel.
+
+| Field | Value |
+|---|---|
+| Subdomain | `santaops` |
+| Domain | `compassultra.com` |
+| Path | empty |
+| Type | HTTP |
+| URL | `127.0.0.1:3120` |
+
+To take the site offline, delete that hostname. Nothing else is affected.

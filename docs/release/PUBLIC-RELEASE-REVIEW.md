@@ -22,3 +22,5 @@ Review of every tracked file (95 files) and the full Git history before the repo
 
 - Public docs no longer name the owner's other projects or machines, or a support ticket. Host-specific names moved to the private `~/SantaOps/host.env`.
 - History cleanup done: the personal email was replaced with the GitHub noreply address, and the Meko account fields in old probe files were redacted. A verified private backup of the original history is kept outside the repository.
+- Post-push check: after a brief public window (about 2 minutes on Dec 26), GitHub was found to still serve a pre-cleanup commit by its ID, including the old author email in the patch view. The repository was made private again immediately; anonymous requests now get 404. It goes public only after the cached commits are purged or the repository is recreated from the clean history.
+- The Apache-2.0 license was declared but the text was missing; `LICENSE` and `NOTICE` were added.

@@ -36,7 +36,8 @@ The owner keeps private operator notes (machines, coordination, history) outside
 - [x] Docs: README, ARCHITECTURE, MEKO-INTEGRATION, DEPLOYMENT, BENCHMARK-METHODOLOGY, SUBMISSION, HACKEREARTH-ANSWERS
 - [x] Quota protection: caches, operator-only live runs, global and per-visitor cooldowns, a daily cap kept across restarts, labelled recorded live replays
 - [x] Self-hosted production (`docs/DEPLOYMENT.md`): loopback only, automatic restart and monitoring, automatic rollback on a failed deploy
-- [x] Release review (`docs/release/PUBLIC-RELEASE-REVIEW.md`); personal information removed from history with the owner's approval (Dec 26, 2026)
+- [x] Release review (`docs/release/PUBLIC-RELEASE-REVIEW.md`); personal information removed from history with the owner's approval (Dec 26, 2026); Apache-2.0 LICENSE and NOTICE added
+- [ ] Repository visibility: kept private. GitHub still serves pre-cleanup commits by their IDs until those cached objects are gone, so going public waits on the owner's choice: a GitHub Support purge, or recreating the repository from the clean history.
 - [ ] Verify the public URL end to end once the Cloudflare hostname exists
 - [ ] Owner: upload the video, then submit on HackerEarth (`docs/release/OWNER-ACTIONS.md`)
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Deploys a SantaOps release on the iMac without touching other services.
+# Deploys a SantaOps release on the host without touching other services.
 # Usage: sh deploy-release.sh <release.tar> <commit>     Rollback: sh deploy-release.sh --rollback
 # Steps: extract to releases/<commit>-<ts> -> npm ci -> typecheck + tests (dev backend, no Meko calls)
 #        -> switch symlink atomically -> restart -> health check -> automatic rollback on failure.

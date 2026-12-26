@@ -1,56 +1,50 @@
-# SantaOps — agent instructions and recovery checkpoint
+# SantaOps: agent instructions and recovery checkpoint
 
-Competition: ContextCon: Remember Everything (Meko by YugabyteDB, HackerEarth). Deadline Jan 17, 2027 11:59 PM PT. Internal target Dec 26, 2026.
-Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going public for submission).
+Competition: ContextCon: Remember Everything (Meko by YugabyteDB, on HackerEarth). Deadline Jan 17, 2027, 11:59 PM PT.
+Repo: github.com/DaCameraGirl/SantaOps. Live: https://santaops.compassultra.com (self-hosted).
+The owner keeps private operator notes (machines, coordination, history) outside this repository. Read them first if you have access.
 
 ## Standing rules (owner: Angela)
-- Never open visible windows or steal focus on THE BEAST. Background processes: `Start-Process -WindowStyle Hidden` or Win32_Process with ShowWindow=0. Stop only processes you started, by PID.
-- Never touch Angela's other projects/apps (Unreal, Blender, Ollama, Cheetah AI, other repos).
-- Keep resource use low: no GPU-heavy work; headless browser tests only.
-- Secrets live only in `.env` (git-ignored, THE BEAST) and `~/SantaOps/app.env` (mode 600, CheetahCloud host). Never commit or print `MEKO_API_KEY` or `SANTAOPS_OPERATOR_TOKEN`.
-- Hosting: self-hosted on CheetahCloud behind the existing `cheetahcloud` Cloudflare Tunnel (Angela, Dec 26, 2026). No Vercel: do not create a Vercel project or ask for Vercel authorization. Do not buy domains.
-- Do not open GitHub pull requests on this repo before the history scrub: PR refs would keep the unscrubbed commits forever. Merge locally with `--no-ff` and push `main`.
-- Central ownership register: `DaCameraGirl/CheetahCloud-CICD` `docs/AI-Project-Ownership-and-Merge-Register.md` (record B-02, update by PR per its section 8).
-- Do not claim Meko integration works unless a live run against Meko Cloud succeeded. Dev adapter output is always labelled `backend: "dev"`.
+- Background processes run hidden and never take focus. Stop only the processes you started, by PID.
+- Never touch the owner's other projects, apps or repositories.
+- Keep resource use low: no GPU-heavy work, headless browser tests only.
+- Secrets live only in the git-ignored `.env` and on the host in `~/SantaOps/app.env` (mode 600). Never commit or print `MEKO_API_KEY` or `SANTAOPS_OPERATOR_TOKEN`.
+- Hosting: self-hosted behind the owner's existing Cloudflare Tunnel. No third-party hosting platforms. Do not buy domains or services.
+- Commit authorship uses the GitHub noreply address `79058390+DaCameraGirl@users.noreply.github.com`.
+- Do not claim the Meko integration works unless a live run against Meko Cloud succeeded. Dev adapter output is always labelled `backend: "dev"`.
 - Do not represent the entry as submitted until Angela submits it.
 
 ## Architecture (decisions)
-- TypeScript, Node >= 20, ESM. Minimal deps: `@modelcontextprotocol/sdk`, `zod`, `gpt-tokenizer`.
-- `src/context/` — `ContextStore` interface. `MekoContextStore` = real Meko Cloud via MCP Streamable HTTP at `https://mcp.mekodata.ai/mcp` (Bearer key + User-Agent, documented tools only). `DevContextStore` = isolated file adapter, NOT Meko.
-- Records are Meko memories whose text starts with a `SANTAOPS|key=..|kind=..|agent=..|v=..|mission=..|corr=..|sup=..|ev=..` header (memory_add stores text as written) so provenance round-trips.
-- Versioning: new version via `memory_add`, previous marked `[SUPERSEDED]` via `memory_update`. Identical writes are skipped (memory_add has no dedup).
-- Conflicts: same key, different agent, same mission → `resolveConflict` (domain authority, else recency).
-- Agents are deterministic policy agents (`src/agents/logic.ts`) that reason over retrieved context; reproducible for tests and judging.
-- Token efficiency: every retrieval measures `gpt-tokenizer` tokens of (task + retrieved records) vs (task + full history of ledger + events).
-- Serverless-friendly: one `POST /api/missions` runs a whole scenario and returns the event log; the UI replays it as animation.
+- TypeScript, Node >= 20, ESM. Minimal dependencies: `@modelcontextprotocol/sdk`, `zod`, `gpt-tokenizer`.
+- `src/context/` holds the `ContextStore` interface. `MekoContextStore` is real Meko Cloud via MCP Streamable HTTP at `https://mcp.mekodata.ai/mcp` (Bearer key and User-Agent, documented tools only). `DevContextStore` is an isolated file adapter, not Meko.
+- Records are Meko memories whose text starts with a `SANTAOPS|key=..|kind=..|agent=..|v=..|mission=..|corr=..|sup=..|ev=..` header (`memory_add` stores the text as written), so provenance round-trips.
+- Versioning: a new version goes through `memory_add`, and the previous one is marked `[SUPERSEDED]` via `memory_update`. Identical writes are skipped.
+- Conflicts: same key, different agent, same mission -> `resolveConflict` (domain authority, else recency).
+- Agents are deterministic policy agents (`src/agents/logic.ts`) that reason over retrieved context, so runs are reproducible.
+- Token efficiency: every retrieval measures `gpt-tokenizer` tokens of (task + retrieved records) against (task + full history).
+- One `POST /api/missions` runs a whole scenario and returns the event log; the UI replays it as an animation.
 
-## Meko provisioning status (RESOLVED Dec 25, 2026)
-- Datapack `SantaOps` = 110e3770-c347-4f5b-9631-e713a06fcc91, created via REST `POST https://api.mekodata.ai/api/v1/datapacks` (201). MCP alone deadlocks: tools need conversation_id, conversation_create needs datapack_id.
-- Meko quirks: `memory_add.metadata` must be a JSON string; every MCP call needs `conversation_id` (one per agent session via conversation_create session_id).
-- Live verified: probe (docs/meko-probe.json), all 7 scenarios live (benchmarks/live/*.log), e2e 12/12 live, benchmark (benchmarks/results.json).
-- Free-plan quotas are lifetime: ~1,000 context_search. Avoid unnecessary live runs; prefer dev backend for UI iteration.
+## Meko notes
+- Datapack `SantaOps` was created through the REST Datapack API, because the MCP tools need a conversation ID and `conversation_create` needs a datapack ID.
+- `memory_add.metadata` must be a JSON string. Every MCP call needs `conversation_id` (one per agent session, via `conversation_create` with `session_id`).
+- Free-plan quotas are lifetime (about 1,000 `context_search` calls). Avoid unnecessary live runs and use the dev backend for UI work.
 
 ## Progress checkpoint
-- [x] Core, 8 agents, 7 scenarios, Meko + dev stores, API, local server (Vercel function removed Dec 26)
-- [x] Dashboard UI (command center + Memory Intelligence), captioned demo video docs/video/santaops-demo.mp4 (2:55; Dec 26 the committed 2:21 MP4 was found truncated with no moov atom and unplayable, so it was re-encoded from docs/video/santaops-demo-raw.webm, cutting only the two waiting stretches 19-44.5 s and 149-164 s: H.264, faststart, verified with ffprobe and in headless Edge)
-- [x] Tests: 23 unit/integration, 12 browser checks (live), live probe, live benchmark
-- [x] Docs: README, docs/ARCHITECTURE.md, docs/MEKO-INTEGRATION.md, docs/SUBMISSION.md
-- [x] Quota protection: caches, per-client + global cooldown, daily cap, SANTAOPS_LIVE_RUNS switch; recorded live replays in public/recordings (scripts/record-demos.ts, Meko-only)
-- [x] Release audit: no credentials in history; probe email redacted in tree; history scrub prepared (scripts/release/scrub-history.ps1), NOT run (needs approval)
-- [x] Desktop release folder: %USERPROFILE%\OneDrive\Desktop\SantaOps-Competition-Release (CHECKLIST.md)
-- [x] Release candidate tag: v1.0.0-rc1
-- [x] Production self-hosted (Dec 26): CheetahCloud host, `~/SantaOps`, launchd `com.angela.santaops` (app, 127.0.0.1:3200), `.origin-tunnel` (reverse SSH into the production VM, 127.0.0.1:3120), `.monitor` (every 2 min). Runbook: docs/DEPLOYMENT.md. Verified: 27/27 tests on the host, 21/21 e2e with a live Meko mission and 58/58 control checks against production through an SSH forward, hard-kill recovery 3 to 6 s (3 rounds), other services untouched.
-- [x] Fixed: static handler crashed the server on directory paths; tsx loader deadlocked on restart (production now runs compiled JS); per-client limit collapsed behind the tunnel (CF-Connecting-IP); daily cap reset on restart (persisted).
-- [ ] Public hostname `santaops.compassultra.com` -> `127.0.0.1:3120` on tunnel `cheetahcloud` (owner, Cloudflare dashboard; the vault token is read-only). Then verify the public URL.
-- [x] Final release prep (Dec 26): verified backup bundle and history-cleanup rehearsal (Desktop\SantaOps-PRIVATE-Backup, preview with old-to-new hashes, not pushed); public release review (docs/release/PUBLIC-RELEASE-REVIEW.md); official checklist rechecked (video under 5 min, public or open-source repo mandatory); theme 08 results table with latency and cost; 10 traced decisions documented for theme 07; video verified end to end in headless Edge; tests/e2e/public.mjs ready (dry run 23/23 through an SSH forward).
-- [ ] After the hostname: run tests/e2e/public.mjs, controls.mjs, a tunnel-recovery test against the public URL; record results here, in docs/DEPLOYMENT.md and in the register.
-- [ ] After an approved cleanup: update the quoted hashes (this file, the register, the iMac RELEASE labels) with an old-to-new note.
-- [ ] Owner: Cloudflare hostname, approve history scrub, approve going public, upload video, submit on HackerEarth (docs/release/OWNER-ACTIONS.md)
+- [x] Core, 8 agents, 7 scenarios, Meko and dev stores, API, server
+- [x] Dashboard (command center and Memory Intelligence), captioned demo video `docs/video/santaops-demo.mp4` (2:55, H.264, verified end to end)
+- [x] Tests: 27 unit and integration; 21 browser checks with a live Meko mission; 58 control checks on desktop, tablet and phone; `tests/e2e/public.mjs` for the public URL
+- [x] Docs: README, ARCHITECTURE, MEKO-INTEGRATION, DEPLOYMENT, BENCHMARK-METHODOLOGY, SUBMISSION, HACKEREARTH-ANSWERS
+- [x] Quota protection: caches, operator-only live runs, global and per-visitor cooldowns, a daily cap kept across restarts, labelled recorded live replays
+- [x] Self-hosted production (`docs/DEPLOYMENT.md`): loopback only, automatic restart and monitoring, automatic rollback on a failed deploy
+- [x] Release review (`docs/release/PUBLIC-RELEASE-REVIEW.md`); personal information removed from history with the owner's approval (Dec 26, 2026)
+- [ ] Verify the public URL end to end once the Cloudflare hostname exists
+- [ ] Owner: upload the video, then submit on HackerEarth (`docs/release/OWNER-ACTIONS.md`)
 
 ## Commands
-- `npm run dev` — local server http://127.0.0.1:4747 (`npm run build && npm start` for production)
-- `sh ~/SantaOps/ops/deploy-release.sh <tar> <commit>` / `--rollback` — on the CheetahCloud host
-- `node tests/e2e/controls.mjs` — every control, three viewports, no Meko calls
-- `npx tsx scripts/run-scenario.ts <id>` — run a scenario in the terminal
-- `npm test` — unit + integration tests
-- `npm run meko:probe` — verify live Meko connectivity
+- `npm run dev` starts the local server at http://127.0.0.1:4747. For production: `npm run build && npm start`.
+- `sh ~/SantaOps/ops/deploy-release.sh <tar> <commit>` deploys on the host; `--rollback` rolls back.
+- `npm test` runs the unit and integration tests.
+- `node tests/e2e/controls.mjs` checks every control on three screen sizes, with no Meko calls.
+- `node tests/e2e/public.mjs` checks the public deployment.
+- `npx tsx scripts/run-scenario.ts <id>` runs a scenario in the terminal.
+- `npm run meko:probe` verifies live Meko connectivity.

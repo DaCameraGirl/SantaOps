@@ -18,7 +18,7 @@ Everything here was exercised against Meko Cloud (`https://mcp.mekodata.ai/mcp`)
 - Writes go to the agent's namespace (`agent_id`), but `memory_search` and `context_search` search across agent namespaces for the same user, so knowledge is shared while authorship stays traceable.
 
 ## Bootstrap issue (and fix)
-- Symptom on the account: creating a datapack returned HTTP 500 (HackerEarth ticket #53215278208).
+- Symptom on the account: creating a datapack returned HTTP 500.
 - Over MCP, every tool returned `conversation_id_required`, and `conversation_create` returned `datapack_id_required`. With zero datapacks, MCP alone couldn't get started.
 - Fix: the documented REST `POST /api/v1/datapacks` (Bearer API key) returned **201** and created `SantaOps` on Dec 25, 2026. After that, everything over MCP works.
 - Suggested note for the Meko team (optional): consider allowing `datapack_list`/`datapack_create` over MCP without a `conversation_id`, or having `conversation_create` fall back to the default datapack.

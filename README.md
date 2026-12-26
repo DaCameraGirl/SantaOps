@@ -30,7 +30,7 @@ From `benchmarks/results.json` (live Meko, datapack `SantaOps`, seed 2026, token
 | Metric | Live Meko | Keyword dev baseline |
 |---|---|---|
 | Runs of the global-delivery mission | 10 (1 headline + 9 repeats) | 10 |
-| Avg estimated prompt tokens per mission, targeted vs full history | **1,616 vs 73,460 (−97.8%)** | 3,143 vs 59,714 (−94.7%) |
+| Avg estimated prompt tokens per mission, targeted vs full history | **1,627 vs 73,120 (−97.8%)** | 3,143 vs 59,714 (−94.7%) |
 | Mission quality score (7 objective checks, same for both) | **1.0** on every run | 1.0 |
 | Retrieval recall@1 / recall@5 / MRR (10 labelled questions) | **0.9 / 0.9 / 0.90** | 0.8 / 0.9 / 0.825 |
 | `context_search` latency p50 | 1,150 ms | in-process |
@@ -38,6 +38,19 @@ From `benchmarks/results.json` (live Meko, datapack `SantaOps`, seed 2026, token
 **Methodology (important):** agent decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are **estimated prompt sizes**, not billed model usage; they are also recorded per agent in Meko with `track_token_usage`, labelled `model: estimate:cl100k-prompt`. The full-history baseline includes the handbook, all SantaOps records and all mission events. See [docs/BENCHMARK-METHODOLOGY.md](docs/BENCHMARK-METHODOLOGY.md).
 
 **Regression found and fixed:** after the knowledge base and many versions were added, live recall@5 fell to 0.6 and mission quality to 0.86, because superseded versions were filling the top results. Retrieval now over-fetches and keeps the top current records, while old versions stay in Meko for audit. Quality is back to 1.0. The one remaining miss ("Why was Sydney airspace a problem?" → `weather:AU`) is correct versioning: two scenarios alternately rewrite `weather:AU`, and its current version (v7) is a blizzard, so the airspace closure only exists in superseded history. We did not change the question or its expected answer. An earlier Dec 25 run, before this churn, measured recall@5 1.0.
+### Theme 08 results table (10 runs each, same inputs, seed 2026)
+
+| | Without Meko (dev keyword adapter, 10 runs) | With Meko (live datapack, 10 runs) |
+|---|---|---|
+| Total estimated prompt tokens, targeted retrieval | 31,432 | **16,270** |
+| Total estimated prompt tokens if the full history were sent | 597,142 | 731,203 |
+| Tokens per task (targeted vs full history) | 3,143 vs 59,714 (−94.7%) | **1,627 vs 73,120 (−97.8%)** |
+| Mission wall time per task | 0.14 s (in-process) | 21.2 s (network calls to Meko, writes and indexing waits) |
+| Estimated input cost per task at $3 per million tokens (targeted vs full history) | $0.0094 vs $0.179 | **$0.0049 vs $0.219** |
+| Quality score (7 objective mission checks) | 1.0 on every run | 1.0 on every run |
+
+How to read this: the agents are deterministic and make no LLM calls, so the token figures are estimated prompt sizes, not billed usage. The full-history figure is what each agent's prompt would contain if the whole ledger, handbook and event log were passed instead of a targeted retrieval. It is measured on the same runs. Cost uses the $3 per million input tokens rate from the ContextCon page and is illustrative. Meko is slower in wall time because every retrieval and write is a network call. The Meko column is 1 headline run and 9 repeats from `benchmarks/results.json`. Method: [docs/BENCHMARK-METHODOLOGY.md](docs/BENCHMARK-METHODOLOGY.md).
+
 ## Architecture
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram and design decisions, and [docs/MEKO-INTEGRATION.md](docs/MEKO-INTEGRATION.md) for exactly which Meko tools are used and why.

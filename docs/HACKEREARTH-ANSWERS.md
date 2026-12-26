@@ -13,6 +13,10 @@ Eight AI agents run Christmas Eve on one shared Meko memory. Less context, the r
 ### Theme
 07 Best auditability (primary). Also relevant: 08 Token efficiency, and the "Best use of shared memory" award.
 
+How SantaOps meets the theme briefs:
+- 07 Best auditability: every agent turn, retrieval, memory write and version change is an event with a correlation ID. The 7 recorded live runs hold 10 traced decisions (8 command decisions and 2 conflict resolutions), each linked to the Meko memory IDs behind it. The Decision audit tab gives a plain-language "Explain this decision" walkthrough. Audit & Compliance writes an audit report for every mission and stores it as a Meko artifact. A cold restart resumes from the stored context.
+- 08 Token efficiency: 8 agents share one context. There are 10 baseline runs and 10 live Meko runs on the same inputs, and the results table shows total tokens, tokens per task, latency, estimated cost and a quality score (README, "Theme 08 results table"). The methodology note is in `docs/BENCHMARK-METHODOLOGY.md`.
+
 ### Links
 - Live app: https://santaops.compassultra.com (self-hosted; public visitors see labelled recorded live Meko runs, live runs are operator-only to protect the free Meko quota)
 - Repository: https://github.com/DaCameraGirl/SantaOps
@@ -54,7 +58,7 @@ Seven executable scenarios demonstrate it:
 
 ### Measurable results
 Measured on live Meko Cloud on Dec 26, 2026 (UTC). Reproducible with `npm run bench`; raw data in `benchmarks/results.json`.
-- Estimated prompt size, averaged over repeated global-delivery missions: 1,616 tokens with targeted Meko retrieval vs 73,460 with the full history (−97.8%). Keyword baseline without Meko, 10 runs: 3,143 vs 59,714 (−94.7%).
+- Estimated prompt size, averaged over 10 live global-delivery missions: 1,627 tokens with targeted Meko retrieval vs 73,120 with the full history (−97.8%); estimated input cost per task $0.0049 vs $0.219 at $3 per million tokens. Mission wall time 21.2 s with Meko (network calls) vs 0.14 s in-process. Keyword baseline without Meko, 10 runs: 3,143 vs 59,714 (−94.7%).
 - Output quality stays equal: 7 objective mission checks score 1.0 on every run, with and without Meko.
 - Retrieval accuracy on 10 labelled questions: recall@1 0.9, recall@5 0.9, MRR 0.90 (keyword baseline: 0.8 / 0.9 / 0.825). The one miss is correct versioning: the expected fact now exists only in a superseded version.
 - `context_search` latency: p50 1,150 ms.

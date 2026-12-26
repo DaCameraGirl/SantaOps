@@ -11,6 +11,17 @@
 | Live URL (not required by the rules; hosting is unrestricted) | https://santaops.compassultra.com, self-hosted on the CheetahCloud iMac behind the existing Cloudflare Tunnel. Goes public when Angela adds the hostname (OWNER-ACTIONS) |
 | Theme 08 deliverable: at least 10 runs with and without Meko, plus a comparison table | Done: 10 keyword-baseline runs and 10 live Meko runs, table in README and `benchmarks/results.json` |
 
+## Final package
+| Item | Value |
+|---|---|
+| Website | https://santaops.compassultra.com (public once the Cloudflare hostname is added) |
+| Repository | https://github.com/DaCameraGirl/SantaOps (public after the approved history cleanup) |
+| Demo video | `docs/video/santaops-demo.mp4`, 2:55, H.264 1440x900, plays end to end; upload link pending |
+| Architecture | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md`, `docs/DEPLOYMENT.md` |
+| Metrics | README "Theme 08 results table", `docs/BENCHMARK-METHODOLOGY.md`, `benchmarks/results.json` |
+| Answers to paste | `docs/HACKEREARTH-ANSWERS.md` |
+| Release candidate | tag `v1.0.0-rc2` |
+
 ## Title
 SantaOps: The North Pole Intelligence Command Center
 
@@ -31,7 +42,7 @@ What makes Meko essential:
 - **Graceful failure**: when Weather Intelligence times out, Logistics plans from the hazards it remembers in Meko.
 - **Audit**: each decision lists the Meko memory IDs behind it, and each agent session is a Meko conversation with reasoning traces.
 - **Shared knowledge and artifacts**: the operations handbook lives in the Meko knowledge base and is cited as evidence; each audit report is stored as a datapack artifact.
-- **Measured efficiency**: each retrieval is tokenized against the full-history alternative and recorded with `track_token_usage`. Average 1,616 vs 73,460 tokens (−97.8%) over repeated live runs, mission quality 1.0 on every run, recall@1 0.9, recall@5 0.9, MRR 0.90, reproducible with `npm run bench`.
+- **Measured efficiency**: each retrieval is tokenized against the full-history alternative and recorded with `track_token_usage`. Average 1,627 vs 73,120 tokens per task (−97.8%) over 10 live runs, mission quality 1.0 on every run, recall@1 0.9, recall@5 0.9, MRR 0.90, reproducible with `npm run bench`.
 
 ## How Meko is used
 See `docs/MEKO-INTEGRATION.md`. Tools: `context_search`, `memory_add`, `memory_update`, `memory_get_all`, `conversation_create`, `conversation_add_message`, `datapack_describe`, `artifact_put`, `track_token_usage`, `selflearning_status`, plus REST `/datapacks` (bootstrap) and the knowledge-base document upload.

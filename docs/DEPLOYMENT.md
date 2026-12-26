@@ -69,3 +69,11 @@ In Cloudflare Zero Trust, go to Networks, then Tunnels. Open the existing tunnel
 | URL | `127.0.0.1:3120` |
 
 To take the site offline, delete that hostname. Nothing else is affected.
+
+## Verifying the public site
+
+After the hostname exists:
+1. `PUBLIC_URL=https://santaops.compassultra.com node tests/e2e/public.mjs` checks the TLS certificate, HTTP-to-HTTPS behaviour, security headers, Cloudflare routing, the live Meko backend, the operator gate, a spoofed `CF-Connecting-IP`, an oversized body and blocked paths. It makes no Meko calls.
+2. `BASE_URL=https://santaops.compassultra.com node tests/e2e/controls.mjs` presses every control on desktop, tablet and phone as a public visitor.
+3. `BASE_URL=... OPERATOR_TOKEN=... node tests/e2e/browser.mjs` runs the full suite with one live Meko mission. Use it sparingly.
+4. Tunnel recovery: on the host, kill the `com.angela.santaops.origin-tunnel` process and poll the public `/api/healthz`. Cloudflare returns 502 until launchd reconnects (about 5 s), then 200.

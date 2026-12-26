@@ -16,7 +16,7 @@ async function run(store: ContextStore, id: string, missionId = `T-${id}`) {
   await scenarioById(id)!.run(m);
   return m.finish();
 }
-const strip = (r: Awaited<ReturnType<typeof run>>) => r.events.map(({ seq, type, agentId, summary }) => ({ seq, type, agentId, summary: summary.replace(/dev-[0-9a-f-]+/g, "<id>") }));
+const strip = (r: Awaited<ReturnType<typeof run>>) => r.events.map(({ seq, type, agentId, summary }) => ({ seq, type, agentId, summary: summary.replace(/dev-[0-9a-f-]+/g, "<id>").replace(/sha256 [0-9a-f]+/g, "sha256 <hash>") }));
 
 describe("global-delivery mission", () => {
   it("executes all ten mission steps with correct cross-agent context", async () => {
@@ -33,6 +33,8 @@ describe("global-delivery mission", () => {
     expect((ws.data!.records as { by: string }[]).some((x) => x.by === "gift-intelligence")).toBe(true);
     expect(r.events.some((e) => /Restarted session recalled decision:jp-storm/.test(e.summary))).toBe(true);
     expect(r.backend.mode).toBe("dev");
+    expect(r.events.some((e) => e.type === "artifact.store")).toBe(true);
+    expect(r.decisions[0]!.influencedBy.some((i) => String(i).startsWith("kb:"))).toBe(true);
   });
 
   it("is deterministic for the same seed", async () => {

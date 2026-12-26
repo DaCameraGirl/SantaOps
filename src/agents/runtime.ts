@@ -5,6 +5,8 @@ import type {
 import { AGENT_IDS } from "../core/types.js";
 import type { ContextStore } from "../context/store.js";
 import { promptLine } from "../context/codec.js";
+import { handbookFullText } from "../context/knowledge.js";
+import type { KnowledgeHit } from "../core/types.js";
 import { resolveConflict } from "./logic.js";
 import { log } from "../core/log.js";
 
@@ -95,6 +97,7 @@ export class Mission {
   /** Text an agent would need if there were no targeted retrieval: the full history. */
   fullHistory(): string {
     return [
+      handbookFullText(),
       ...this.ledger.map(promptLine),
       ...this.events.map((e) => `${e.simTime} ${e.agentId} ${e.type} ${e.summary} ${e.data ? JSON.stringify(e.data) : ""}`),
     ].join("\n");
@@ -148,6 +151,8 @@ export class AgentSession {
   readonly health: AgentHealth;
   /** Context this session has retrieved. Discarded on restart. */
   readonly local: SearchHit[] = [];
+  /** Knowledge-base chunks returned by the most recent retrieval. */
+  lastKnowledge: KnowledgeHit[] = [];
 
   constructor(private readonly m: Mission, readonly agentId: AgentId, readonly sessionId: string) {
     this.health = { agentId, status: "healthy", calls: 0, failures: 0, retries: 0, lastLatencyMs: 0, sessionId };
@@ -155,16 +160,20 @@ export class AgentSession {
 
   /** Targeted retrieval from the shared datapack, with a measured comparison against sending full history. */
   async retrieve(query: string, task: string, correlationId: string, limit = 6): Promise<SearchHit[]> {
-    const res = await this.resilient(`retrieve:${query}`, () => this.m.store.search(query, { agentId: this.agentId, limit, sessionId: this.sessionId }), { hits: [], latencyMs: 0, matchQuality: "degraded", tool: "none" });
-    const hits = res.hits.filter((h) => !h.record.superseded);
+    const res = await this.resilient(`retrieve:${query}`, () => this.m.store.search(query, { agentId: this.agentId, limit: limit + 6, sessionId: this.sessionId }), { hits: [], knowledge: [], latencyMs: 0, matchQuality: "degraded", tool: "none" });
+    // Over-fetch, then keep the top current (non-superseded) records: old versions stay in Meko for audit
+    // but must not crowd the latest version out of the agent's context.
+    const hits = res.hits.filter((h) => !h.record.superseded).slice(0, limit);
     for (const h of hits) if (!this.m.ledger.some((r) => r.id === h.record.id)) this.m.ledger.push(h.record);
     this.local.push(...hits);
-    const targeted = encode(`${task}\n${hits.map((h) => promptLine(h.record)).join("\n")}`).length;
+    this.lastKnowledge = res.knowledge;
+    const targeted = encode(`${task}\n${res.knowledge.map((k) => `[knowledge ${k.section}] ${k.text}`).join("\n")}\n${hits.map((h) => promptLine(h.record)).join("\n")}`).length;
     const full = encode(`${task}\n${this.m.fullHistory()}`).length;
     this.m.tokens.push({ agentId: this.agentId, step: query, fullHistoryTokens: full, targetedTokens: targeted, retrievedRecords: hits.length, historyRecords: this.m.ledger.length + this.m.events.length });
-    this.m.emit("context.retrieve", this.agentId, `Retrieved ${hits.length} record(s) for "${query}" via ${res.tool}`, {
+    this.m.store.trackTokens({ agentId: this.agentId, sessionId: this.sessionId, name: `targeted_prompt:${query.slice(0, 40)} (full-history baseline ${full})`, tokens: targeted }).catch(() => {});
+    this.m.emit("context.retrieve", this.agentId, `Retrieved ${hits.length} record(s)${res.knowledge.length ? ` + ${res.knowledge.length} knowledge section(s)` : ""} for "${query}" via ${res.tool}`, {
       correlationId,
-      data: { query, tool: res.tool, matchQuality: res.matchQuality, latencyMs: Math.round(res.latencyMs), records: hits.map((h) => ({ id: h.record.id, key: h.record.key, v: h.record.version, by: h.record.agentId, score: Number(h.score.toFixed(3)), text: h.record.text })), tokens: { targeted, full } },
+      data: { query, tool: res.tool, matchQuality: res.matchQuality, latencyMs: Math.round(res.latencyMs), knowledge: res.knowledge.map((k) => ({ id: k.id, section: k.section, text: k.text, score: Number(k.score.toFixed(3)) })), records: hits.map((h) => ({ id: h.record.id, key: h.record.key, v: h.record.version, by: h.record.agentId, score: Number(h.score.toFixed(3)), text: h.record.text })), tokens: { targeted, full } },
     });
     return hits;
   }

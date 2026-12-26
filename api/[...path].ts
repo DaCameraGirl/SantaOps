@@ -9,7 +9,7 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
   else if (req.body && typeof req.body === "object") body = JSON.stringify(req.body);
   else for await (const c of req) body += c;
   const ip = String(req.headers["x-forwarded-for"] ?? req.socket?.remoteAddress ?? "anon").split(",")[0]!.trim();
-  const out = await handleApi(req.method ?? "GET", url.pathname, body, ip);
+  const out = await handleApi(req.method ?? "GET", url.pathname, body, ip, String(req.headers["x-santaops-operator"] ?? "") || undefined);
   res.writeHead(out.status, { "x-content-type-options": "nosniff", ...out.headers });
   res.end(JSON.stringify(out.body));
 }

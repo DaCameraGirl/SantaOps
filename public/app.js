@@ -3,8 +3,12 @@ const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const state = { agents: [], world: null, land: null, result: null, playing: false, hazards: new Map(), routes: new Map(), active: new Set(), sleigh: null, flowCounts: new Map(), recordCount: 0 };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const opParam = new URLSearchParams(location.search).get("operator");
+if (opParam) { try { sessionStorage.setItem("santaops-operator", opParam); history.replaceState(null, "", location.pathname); } catch {} }
+const operatorToken = () => { try { return sessionStorage.getItem("santaops-operator") || ""; } catch { return ""; } };
 const api = async (path, opts) => {
-  const r = await fetch(path, { headers: { "content-type": "application/json" }, ...opts });
+  const headers = { "content-type": "application/json" }; if (operatorToken()) headers["x-santaops-operator"] = operatorToken();
+  const r = await fetch(path, { headers, ...opts });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(body.message || body.error || r.statusText), { body, status: r.status });
   return body;
@@ -225,6 +229,7 @@ function renderRoutes() {
 
 async function runScenario(id, btn, mode = "live") {
   if (state.playing) return;
+  if (mode === "live" && state.operatorLocked) { $("#missionBanner").hidden = false; $("#missionBanner").textContent = "Live Meko runs are operator-only here to protect the free quota. Replaying the recorded live run instead."; mode = "replay"; }
   document.querySelectorAll(".scenario-list button").forEach((b) => (b.disabled = true));
   btn.setAttribute("aria-busy", "true");
   $("#missionBanner").hidden = false; $("#missionBanner").textContent = mode === "live" ? "Agents working live on Meko…" : "Loading recorded live run…";
@@ -256,6 +261,7 @@ function renderMemoryTabs(res) {
   $("#retrievals").innerHTML = ret.length ? ret.map((e) => `<div class="card" style="border-left:3px solid ${color(e.agentId)}">
     <h3><span>${esc(nameOf(e.agentId))}</span><span class="mono dim">${esc(e.data.tool)} · ${esc(e.data.matchQuality)}</span></h3>
     <div class="mono dim">“${esc(e.data.query)}” · ${e.data.latencyMs} ms · ${e.data.tokens.targeted} vs ${e.data.tokens.full} tokens</div>
+    ${(e.data.knowledge || []).map((k) => `<div class="rec kb"><code>KNOWLEDGE · ${esc(k.section)}</code> <span class="dim">Meko knowledge base · rerank ${k.score}</span><br>${esc(k.text)}</div>`).join("")}
     ${e.data.records.map((r) => `<div class="rec"><code>${esc(r.key)} v${r.v}</code> <span class="dim">by ${esc(nameOf(r.by))}${r.score ? " · score " + r.score : ""}</span><br>${esc(r.text)}</div>`).join("") || '<div class="rec dim">Nothing stored yet for this query.</div>'}
   </div>`).join("") : '<div class="empty">Run a scenario to see what each agent retrieved.</div>';
 
@@ -275,13 +281,15 @@ function renderMemoryTabs(res) {
       <div class="bar-track"><div class="bar-full" style="width:${(100 * x.fullHistoryTokens) / max}%"></div><div class="bar-tgt" style="width:${(100 * x.targetedTokens) / max}%"></div></div>
       <span class="num">${x.targetedTokens} / ${x.fullHistoryTokens}</span></div>`).join("")}</div>` : '<div class="empty">No retrievals measured.</div>';
 
-  const decs = res.decisions, audits = res.events.filter((e) => e.type === "audit");
+  const decs = res.decisions, audits = res.events.filter((e) => e.type === "audit"), arts = res.events.filter((e) => e.type === "artifact.store");
+  const evid = new Map(); for (const e of ret) { for (const r of e.data.records) evid.set(r.id, `${r.key} v${r.v} (written by ${nameOf(r.by)}): ${r.text}`); for (const k of e.data.knowledge || []) evid.set(`kb:${k.id}`, `Handbook ${k.section} (Meko knowledge base): ${k.text}`); }
   $("#audit").innerHTML = (decs.map((d) => `<div class="card" style="border-left:3px solid #e6c47a">
       <h3><span>${esc(d.subject)}</span><span class="mono dim">${esc(d.id.split("-").pop())}</span></h3>
       <div class="chosen">✓ ${esc(d.chosen.option)} <span class="dim">(${esc(nameOf(d.chosen.agentId))})</span></div>
       ${d.rejected.map((r) => `<div class="rejected">${esc(r.option)}</div>`).join("")}
       <div class="rec">${esc(d.explanation)}</div>
-      <div class="rec">Influenced by memory: ${d.influencedBy.map((i) => `<code>${esc(String(i).slice(0, 14))}</code>`).join(" ") || "none"}</div></div>`).join("") +
+      <div class="rec"><strong>Explain this decision.</strong> ${esc(nameOf(d.chosen.agentId))} proposed it; Santa Commander approved it over ${d.rejected.length} alternative(s). Influenced by memory:<ol class="ev">${d.influencedBy.map((i) => `<li>${esc(evid.get(i) || `memory ${String(i).slice(0, 13)}… (recalled from an earlier mission)`)}</li>`).join("") || "<li>none</li>"}</ol></div></div>`).join("") +
+    arts.map((e) => `<div class="card" style="border-left:3px solid #a78bfa"><h3><span>Audit report artifact</span><span class="mono dim">${esc(e.data.stored)}</span></h3><div>${esc(e.data.filename)}</div><div class="rec"><code>sha256 ${esc(e.data.contentHash)}</code></div></div>`).join("") +
     audits.map((e) => `<div class="card" style="border-left:3px solid ${e.data?.issues?.length ? "#f06a7a" : "#6fd3a8"}"><h3><span>Audit & Compliance</span><span class="mono dim">${esc(e.correlationId.split("-").pop())}</span></h3><div>${esc(e.summary)}</div>${e.data?.explanation ? `<div class="rec">${esc(e.data.explanation)}</div>` : ""}</div>`).join("")) || '<div class="empty">No decisions recorded.</div>';
 }
 
@@ -289,10 +297,12 @@ async function loadDatapack() {
   try {
     const m = await api("/api/memory");
     state.recordCount = m.count; $("#recordCount").textContent = m.count;
-    $("#datapack").innerHTML = m.records.length ? `<p class="hint">${m.count} SantaOps records in the ${m.backend === "meko" ? "live Meko datapack" : "development adapter (not Meko)"}. These persist across agent sessions, server restarts and scenarios.</p>
+    const feats = `<div class="feats">${["Datapack","Memory · memory_add / memory_update","context_search","Knowledge base · handbook","Conversations · per agent session","Decision traces · reasoning","track_token_usage","Artifacts · audit reports"].map((x) => `<span>${x}</span>`).join("")}</div>`;
+    let learn = ""; try { const l = await api("/api/meko/learning"); if (l.available) learn = `<p class="hint">Meko self-learning (selflearning_status): <code>${esc(JSON.stringify(l.data).slice(0, 220))}</code></p>`; } catch {}
+    $("#datapack").innerHTML = feats + learn + (m.records.length ? `<p class="hint">${m.count} SantaOps records in the ${m.backend === "meko" ? "live Meko datapack" : "development adapter (not Meko)"}. These persist across agent sessions, server restarts and scenarios.</p>
       <div class="dp-wrap"><table class="dp"><thead><tr><th>Key</th><th>v</th><th>Agent</th><th>Kind</th><th>Text</th><th>Mission</th></tr></thead><tbody>
       ${m.records.slice().reverse().map((r) => `<tr class="${r.superseded ? "sup" : ""}"><td class="mono">${esc(r.key)}</td><td>${r.version}</td><td>${esc(nameOf(r.agentId))}</td><td>${esc(r.kind)}</td><td>${esc(r.text)}</td><td class="mono dim">${esc(r.missionId)}</td></tr>`).join("")}
-      </tbody></table></div>` : '<div class="empty">The datapack has no SantaOps records yet.</div>';
+      </tbody></table></div>` : '<div class="empty">The datapack has no SantaOps records yet.</div>');
   } catch (e) { $("#datapack").innerHTML = `<div class="empty">Could not load datapack: ${esc(e.message)}</div>`; }
 }
 
@@ -313,9 +323,9 @@ $("#memTabs").addEventListener("click", (e) => {
 (async function boot() {
   sizeGlobe(); requestAnimationFrame(globeLoop);
   const [health, world, scenarios, land] = await Promise.all([api("/api/health"), api("/api/world"), api("/api/scenarios"), fetch("/vendor/land-110m.json").then((r) => r.json())]);
-  state.agents = health.agents; state.world = world; state.land = topojson.feature(land, land.objects.land);
+  state.agents = health.agents; state.operatorLocked = health.limits?.operatorRequired && !operatorToken(); state.world = world; state.land = topojson.feature(land, land.objects.land);
   setBackend(health.backend); renderAgents(); buildFlow(); renderRoutes();
-  $("#scenarioList").innerHTML = scenarios.map((s) => `<li class="scn"><button data-scn="${s.id}" data-mode="live" aria-label="Run ${esc(s.title)} live on Meko"><strong>${esc(s.title)}</strong><small>${esc(s.description)}</small></button><button class="replay" data-scn="${s.id}" data-mode="replay" aria-label="Replay recorded live run of ${esc(s.title)}">▶ Replay recorded</button></li>`).join("");
+  $("#scenarioList").innerHTML = scenarios.map((s) => `<li class="scn"><button data-scn="${s.id}" data-mode="live" aria-label="Run ${esc(s.title)} live on Meko"><strong>${esc(s.title)}</strong>${state.operatorLocked ? `<span class="lock">Live run: operator only</span>` : ""}<small>${esc(s.description)}</small></button><button class="replay" data-scn="${s.id}" data-mode="replay" aria-label="Replay recorded live run of ${esc(s.title)}">▶ Replay recorded</button></li>`).join("");
   $("#scenarioList").addEventListener("click", (e) => { const b = e.target.closest("button[data-scn]"); if (b) runScenario(b.dataset.scn, b, b.dataset.mode); });
   renderMemoryTabs({ events: [], tokens: [], decisions: [], backend: health.backend });
   loadDatapack();

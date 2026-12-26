@@ -4,6 +4,6 @@
   "buildCommand": "",
   "installCommand": "npm ci",
   "outputDirectory": "public",
-  "functions": { "api/[...path].ts": { "maxDuration": 120, "includeFiles": "benchmarks/results.json" } },
+  "functions": { "api/[...path].ts": { "maxDuration": 120, "includeFiles": "{benchmarks/results.json,knowledge/**}" } },
   "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "no-referrer" }] }]
 }

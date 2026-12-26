@@ -43,8 +43,18 @@ export interface SearchHit {
   score: number;
 }
 
+/** A chunk of an uploaded knowledge-base document (Meko knowledge_base bucket). */
+export interface KnowledgeHit {
+  id: string;
+  documentId: string;
+  section: string;
+  text: string;
+  score: number;
+}
+
 export interface SearchResult {
   hits: SearchHit[];
+  knowledge: KnowledgeHit[];
   latencyMs: number;
   /** Meko returns a match_quality band for context_search; the dev adapter reports "n/a". */
   matchQuality: string;
@@ -83,7 +93,8 @@ export type EventType =
   | "weather.hazard"
   | "route.update"
   | "inventory.shortage"
-  | "token.measure";
+  | "token.measure"
+  | "artifact.store";
 
 export interface OpsEvent {
   seq: number;

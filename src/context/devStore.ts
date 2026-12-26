@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { AgentId, BackendStatus, MemoryRecord, NewMemory, SearchResult } from "../core/types.js";
 import type { ContextStore } from "./store.js";
+import { handbookSections } from "./knowledge.js";
 
 /**
  * DEVELOPMENT ADAPTER, NOT MEKO.
@@ -68,7 +69,12 @@ export class DevContextStore implements ContextStore {
       .sort((a, b) => b.score - a.score || b.idx - a.idx)
       .slice(0, opts.limit ?? 6)
       .map(({ record, score }) => ({ record, score }));
-    return { hits, latencyMs: performance.now() - t0, matchQuality: "n/a (dev adapter)", tool: "dev.search" };
+    const knowledge = handbookSections()
+      .map((s) => { const d = tokens(`${s.title} ${s.text}`); let n = 0; for (const w of q) if (d.has(w)) n++; return { id: `dev-kb:${s.id}`, documentId: s.doc, section: s.title, text: s.text, score: n / Math.max(1, q.size) }; })
+      .filter((k) => k.score >= 0.34)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 2);
+    return { hits, knowledge, latencyMs: performance.now() - t0, matchQuality: "n/a (dev adapter)", tool: "dev.search" };
   }
 
   async listAll(): Promise<MemoryRecord[]> {
@@ -79,6 +85,16 @@ export class DevContextStore implements ContextStore {
     this.turns.push(t);
     this.persist();
   }
+
+  async putArtifact(a: { agentId: AgentId; filename: string; content: string }) {
+    const { createHash } = await import("node:crypto");
+    const contentHash = createHash("sha256").update(a.content).digest("hex");
+    this.turns.push({ artifact: a.filename, contentHash });
+    this.persist();
+    return { contentHash, stored: "dev-adapter" };
+  }
+
+  async trackTokens() {}
 
   async close() {}
 }

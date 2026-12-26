@@ -28,13 +28,15 @@ async function recall(s: AgentSession, m: Mission, query: string, task: string, 
 async function establishDoctrine(m: Mission, corr: string) {
   const santa = m.agent("santa-commander");
   const hits = await santa.retrieve("storm policy doctrine safety overrides schedule", "Load command doctrine before the mission.", corr);
+  const kb = santa.lastKnowledge.filter((k) => /NP-SAFE/.test(k.section)).map((k) => `kb:${k.id}`);
+  if (kb.length) m.emit("decision", "santa-commander", `Handbook ${santa.lastKnowledge[0]!.section.split(" ")[0]} retrieved from the Meko knowledge base`, { correlationId: corr, data: { influencedBy: kb } });
   const found = hits.find((h) => h.record.key === DOCTRINE_KEY);
   if (found) {
     m.emit("decision", "santa-commander", `Doctrine recalled from a previous mission (${found.record.missionId}, v${found.record.version})`, { correlationId: corr, data: { influencedBy: [found.record.id] } });
-    return { safetyFirst: true, ids: [found.record.id] };
+    return { safetyFirst: true, ids: [found.record.id, ...kb] };
   }
   const rec = m.latest(DOCTRINE_KEY) ?? (await santa.remember(DOCTRINE_KEY, "decision", DOCTRINE_TEXT, ["commander-standing-order"], corr));
-  return { safetyFirst: true, ids: rec ? [rec.id] : [] };
+  return { safetyFirst: true, ids: [...(rec ? [rec.id] : []), ...kb] };
 }
 
 function hazardsFor(m: Mission): Hazard[] {
@@ -62,7 +64,8 @@ async function giftPhase(m: Mission, corr: string) {
 
 async function workshopPhase(m: Mission, corr: string) {
   const ws = m.agent("workshop-ops");
-  const hits = await ws.retrieve("inventory shortage recipient constraint incompatible", "Find replacements for short or incompatible gifts.", corr);
+  const hits = await ws.retrieve("inventory shortage recipient constraint incompatible gift compatibility policy", "Find replacements for short or incompatible gifts.", corr);
+  const policy = ws.lastKnowledge.filter((k) => /NP-GIFT/.test(k.section)).map((k) => `kb:${k.id}`);
   const reserved = new Map<string, number>();
   const affected = new Set<string>();
   for (const h of hits) {
@@ -76,7 +79,7 @@ async function workshopPhase(m: Mission, corr: string) {
     const alt = proposeAlternative(r.wishlist[0]!, r, reserved);
     if (!alt) continue;
     m.emit("recommendation", "workshop-ops", `Replace ${r.wishlist[0]} with ${alt.sku} for ${r.alias} (${r.id})`, { correlationId: corr, toAgent: "gift-intelligence", data: { recipientId: r.id, from: r.wishlist[0], to: alt.sku } });
-    await ws.remember(`recipient:${r.id}:gift`, "decision", `${r.alias} (${r.id}) receives ${alt.sku} instead of ${r.wishlist[0]}.`, hits.filter((h) => h.record.key.includes(r.id) || h.record.key.includes(r.wishlist[0]!)).map((h) => h.record.id), corr, "gift-intelligence");
+    await ws.remember(`recipient:${r.id}:gift`, "decision", `${r.alias} (${r.id}) receives ${alt.sku} instead of ${r.wishlist[0]}.`, [...hits.filter((h) => h.record.key.includes(r.id) || h.record.key.includes(r.wishlist[0]!)).map((h) => h.record.id), ...policy], corr, "gift-intelligence");
   }
   return affected;
 }
@@ -152,6 +155,13 @@ async function auditPhase(m: Mission, corr: string) {
   if (approved && /reroute/i.test(approved.chosen.option) && jp?.status !== "rerouted") m.consistencyIssues.push("JP route does not reflect the approved reroute");
   const text = m.decisions.map((d) => d.explanation).join(" ") || "No command decisions in this scenario.";
   m.emit("audit", "audit-compliance", m.consistencyIssues.length ? `Audit found ${m.consistencyIssues.length} issue(s)` : "Audit passed: every decision is evidenced and reflected in routes", { correlationId: corr, data: { explanation: text, issues: m.consistencyIssues, decisions: m.decisions.map((d) => ({ id: d.id, influencedBy: d.influencedBy })) } });
+  const report = [
+    `# SantaOps audit report: ${m.opts.missionId}`, `Scenario: ${m.opts.scenarioId}`, `Result: ${m.consistencyIssues.length ? "ISSUES" : "CONSISTENT"}`, "",
+    ...m.decisions.flatMap((d) => [`## ${d.subject}`, `Chosen: ${d.chosen.option} (${d.chosen.agentId})`, ...d.rejected.map((r) => `Rejected: ${r.option} (${r.agentId})`), `Why: ${d.explanation}`, `Evidence: ${d.influencedBy.join(", ")}`, ""]),
+    "## Event trace", ...m.events.map((e) => `- ${e.simTime} [${e.correlationId}] ${e.agentId} ${e.type}: ${e.summary}`),
+  ].join("\n");
+  const art = await au.resilient("artifact_put", () => m.store.putArtifact({ agentId: "audit-compliance", sessionId: au.sessionId, filename: `audit-${m.opts.missionId}.md`, content: report }), null);
+  if (art) m.emit("artifact.store", "audit-compliance", `Audit report stored as datapack artifact (sha256 ${art.contentHash.slice(0, 12)}…)`, { correlationId: corr, data: { ...art, filename: `audit-${m.opts.missionId}.md` } });
   await au.remember(`audit:${m.opts.scenarioId}`, "fact", `Audit of ${m.opts.missionId}: ${m.consistencyIssues.length ? m.consistencyIssues.join("; ") : "consistent"}. ${text}`.slice(0, 900), m.decisions.flatMap((d) => d.influencedBy), corr);
 }
 

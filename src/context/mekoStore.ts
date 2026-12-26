@@ -1,6 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { AgentId, BackendStatus, MemoryRecord, NewMemory, SearchHit, SearchResult } from "../core/types.js";
+import type { AgentId, BackendStatus, KnowledgeHit, MemoryRecord, NewMemory, SearchHit, SearchResult } from "../core/types.js";
 import { decodeRecord, encodeRecord } from "./codec.js";
 import { ContextError, type ContextStore } from "./store.js";
 import { log } from "../core/log.js";
@@ -158,14 +158,20 @@ export class MekoContextStore implements ContextStore {
   async search(query: string, opts: { agentId: AgentId; limit?: number; sessionId?: string }): Promise<SearchResult> {
     const datapack_id = await this.dp();
     const t0 = performance.now();
-    const res = await this.call("context_search", { query, agent_id: opts.agentId, datapack_id, conversation_id: await this.conv(opts.agentId, opts.sessionId ?? `adhoc:${opts.agentId}`, datapack_id), limit: opts.limit ?? 6, force_source: "memory" });
+    const res = await this.call("context_search", { query, agent_id: opts.agentId, datapack_id, conversation_id: await this.conv(opts.agentId, opts.sessionId ?? `adhoc:${opts.agentId}`, datapack_id), limit: opts.limit ?? 6 });
     const items = bucket(res, "memory");
     const hits: SearchHit[] = [];
     for (const it of items) {
       const rec = decodeRecord(textOf(it), String(it.id ?? it.memory_id ?? ""), String(it.created_at ?? it.createdAt ?? ""), "meko");
       if (rec) hits.push({ record: rec, score: Number(it.score ?? it.relevance ?? 0) });
     }
-    return { hits, latencyMs: performance.now() - t0, matchQuality: String(res?.match_quality ?? "unknown"), tool: "context_search" };
+    const knowledge: KnowledgeHit[] = bucket(res, "knowledge_base").slice(0, 2).map((k: any) => {
+      const txt = String(k.chunk_text ?? k.text ?? "");
+      const nl = txt.indexOf("\n");
+      const section = nl > 0 ? txt.slice(0, nl).replace(/^Section:\s*/, "").split(">").pop()!.trim() : "";
+      return { id: String(k.id), documentId: String(k.document_id ?? ""), section, text: (nl > 0 ? txt.slice(nl + 1) : txt).trim(), score: Number(k.rerank_score ?? k.score ?? 0) };
+    }).filter((k: KnowledgeHit) => k.score >= 0.5);
+    return { hits, knowledge, latencyMs: performance.now() - t0, matchQuality: String(res?.match_quality ?? "unknown"), tool: "context_search" };
   }
 
   async listAll(agentId: AgentId): Promise<MemoryRecord[]> {
@@ -196,6 +202,23 @@ export class MekoContextStore implements ContextStore {
       reasoning: t.reasoning,
       seed: t.seed,
     });
+  }
+
+  async putArtifact(a: { agentId: AgentId; sessionId: string; filename: string; content: string }) {
+    const datapack_id = await this.dp();
+    const r = await this.call("artifact_put", { datapack_id, conversation_id: await this.conv(a.agentId, a.sessionId, datapack_id), agent_id: a.agentId, filename: a.filename, content_type: "text/markdown", content_base64: Buffer.from(a.content).toString("base64") });
+    return { contentHash: String(r?.content_hash ?? ""), stored: `meko artifact ${String(r?.artifact_id ?? "")}` };
+  }
+
+  async trackTokens(t: { agentId: AgentId; sessionId: string; name: string; tokens: number }) {
+    const datapack_id = await this.dp();
+    await this.call("track_token_usage", { datapack_id, conversation_id: await this.conv(t.agentId, t.sessionId, datapack_id), name: t.name, input_tokens: t.tokens, output_tokens: 0, total_tokens: t.tokens, model: "estimate:cl100k-prompt" });
+  }
+
+  /** Meko self-learning summary for this datapack (read-only). */
+  async learningStatus() {
+    const datapack_id = await this.dp();
+    return this.call("selflearning_status", { datapack_id, conversation_id: await this.conv("memory-context", "santaops-system", datapack_id) });
   }
 
   get diagnostics() {
@@ -238,6 +261,6 @@ function bucket(res: any, name: string): any[] {
   if (Array.isArray(b)) return b;
   if (b && Array.isArray(b.results)) return b.results;
   if (b && Array.isArray(b.items)) return b.items;
-  if (Array.isArray(res?.results)) return res.results;
+  if (name === "memory" && Array.isArray(res?.results)) return res.results;
   return [];
 }

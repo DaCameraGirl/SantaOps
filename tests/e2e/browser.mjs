@@ -23,8 +23,24 @@ try {
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  const OP = process.env.OPERATOR_TOKEN;
+  // Operator gate: anonymous visitors cannot start live runs but can replay recordings.
+  if (OP) {
+    const anon = await fetch(`${BASE}/api/missions`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenarioId: "duplicate-gifts" }) });
+    check(anon.status === 403, `anonymous live run rejected (${anon.status})`);
+    const bad = await fetch(`${BASE}/api/missions`, { method: "POST", headers: { "content-type": "application/json", "x-santaops-operator": "wrong" }, body: JSON.stringify({ scenarioId: "duplicate-gifts" }) });
+    check(bad.status === 403, `wrong operator token rejected (${bad.status})`);
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    await page.waitForSelector("#scenarioList button");
+    check((await page.locator(".lock").count()) === 7, "public visitor sees live runs as operator-only");
+    await page.click('[data-scn="duplicate-gifts"][data-mode="live"]');
+    await page.waitForFunction(() => /RECORDED LIVE MEKO RUN/.test(document.querySelector("#replayLabel")?.textContent ?? ""), null, { timeout: 30000 });
+    check(true, "public live click falls back to the labelled recorded replay");
+    await page.waitForFunction(() => /duplicate\(s\) removed/.test(document.querySelector("#missionBanner")?.textContent ?? ""), null, { timeout: 60000 });
+  }
+  await page.goto(OP ? `${BASE}/?operator=${encodeURIComponent(OP)}` : BASE, { waitUntil: "networkidle" });
   await page.waitForSelector("#scenarioList button");
+  if (OP) check((await page.locator(".lock").count()) === 0 && !page.url().includes("operator="), "operator token accepted and removed from the URL");
   check((await page.locator('#scenarioList button[data-mode="live"]').count()) === 7, "7 scenarios listed");
   check((await page.locator("#agentList .agent").count()) === 8, "8 agents in roster");
   const badge = await page.textContent("#backendBadge");
@@ -47,6 +63,9 @@ try {
   }
   const audit = await page.textContent("#audit");
   check(/Audit passed/.test(audit ?? ""), "audit tab shows passing audit");
+  check(/Audit report artifact/.test(audit ?? ""), "audit report stored as a datapack artifact");
+  check(/Meko knowledge base/.test(audit ?? ""), "decision evidence cites the Meko knowledge base");
+  check(/KNOWLEDGE/.test((await page.textContent("#retrievals")) ?? ""), "retrievals show knowledge-base sections");
   check(/Influenced by memory/.test(audit ?? ""), "decision shows memory influence");
   const tokens = await page.textContent("#tokens");
   check(/Reduction/.test(tokens ?? ""), "token efficiency rendered");

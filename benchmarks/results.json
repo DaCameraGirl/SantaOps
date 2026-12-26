@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T23:47:07.407Z",
+  "generatedAt": "2026-12-26T00:32:22.635Z",
   "tokenizer": "gpt-tokenizer (cl100k_base-compatible)",
   "seed": 2026,
   "labelledQueries": 10,
@@ -7,89 +7,89 @@
     "backend": "dev (keyword adapter, not Meko)",
     "tokens": {
       "retrievals": 10,
-      "fullHistoryTokens": 31620,
-      "targetedTokens": 1243,
-      "reductionPct": 96.1,
+      "fullHistoryTokens": 42509,
+      "targetedTokens": 1945,
+      "reductionPct": 95.4,
       "perStep": [
         {
           "agentId": "santa-commander",
           "step": "storm policy doctrine safety overrides schedule",
-          "fullHistoryTokens": 90,
-          "targetedTokens": 7,
+          "fullHistoryTokens": 497,
+          "targetedTokens": 81,
           "retrievedRecords": 0,
           "historyRecords": 2
         },
         {
           "agentId": "gift-intelligence",
           "step": "recipient preferences gift constraints delivered history",
-          "fullHistoryTokens": 413,
-          "targetedTokens": 8,
+          "fullHistoryTokens": 994,
+          "targetedTokens": 53,
           "retrievedRecords": 0,
-          "historyRecords": 7
+          "historyRecords": 8
         },
         {
           "agentId": "workshop-ops",
-          "step": "inventory shortage recipient constraint incompatible",
-          "fullHistoryTokens": 1045,
-          "targetedTokens": 109,
-          "retrievedRecords": 3,
-          "historyRecords": 17
+          "step": "inventory shortage recipient constraint incompatible gift compatibility policy",
+          "fullHistoryTokens": 1716,
+          "targetedTokens": 215,
+          "retrievedRecords": 4,
+          "historyRecords": 18
         },
         {
           "agentId": "weather-intel",
           "step": "weather hazards storms previous regions",
-          "fullHistoryTokens": 2025,
-          "targetedTokens": 8,
+          "fullHistoryTokens": 2955,
+          "targetedTokens": 82,
           "retrievedRecords": 0,
-          "historyRecords": 28
+          "historyRecords": 29
         },
         {
           "agentId": "sleigh-logistics",
           "step": "weather hazard storm severity doctrine reroute policy",
-          "fullHistoryTokens": 2664,
-          "targetedTokens": 110,
+          "fullHistoryTokens": 3714,
+          "targetedTokens": 184,
           "retrievedRecords": 4,
-          "historyRecords": 40
+          "historyRecords": 41
         },
         {
           "agentId": "reindeer-ops",
           "step": "reindeer readiness rest capacity route plan load",
-          "fullHistoryTokens": 3497,
-          "targetedTokens": 84,
+          "fullHistoryTokens": 4673,
+          "targetedTokens": 138,
           "retrievedRecords": 2,
-          "historyRecords": 47
+          "historyRecords": 48
         },
         {
           "agentId": "santa-commander",
           "step": "doctrine storm policy decision reroute reindeer capacity",
-          "fullHistoryTokens": 3931,
-          "targetedTokens": 197,
+          "fullHistoryTokens": 5200,
+          "targetedTokens": 271,
           "retrievedRecords": 6,
-          "historyRecords": 51
+          "historyRecords": 52
         },
         {
           "agentId": "sleigh-logistics",
           "step": "decision jp storm approved reroute",
-          "fullHistoryTokens": 5229,
-          "targetedTokens": 216,
+          "fullHistoryTokens": 6671,
+          "targetedTokens": 290,
           "retrievedRecords": 6,
-          "historyRecords": 62
+          "historyRecords": 63
         },
         {
           "agentId": "audit-compliance",
           "step": "decision evidence route plan doctrine",
-          "fullHistoryTokens": 5825,
-          "targetedTokens": 240,
+          "fullHistoryTokens": 7385,
+          "targetedTokens": 293,
           "retrievedRecords": 6,
-          "historyRecords": 64
+          "historyRecords": 65
         },
         {
           "agentId": "sleigh-logistics",
           "step": "decision jp storm approved reroute",
-          "fullHistoryTokens": 6901,
-          "targetedTokens": 264,
+          "fullHistoryTokens": 8704,
+          "targetedTokens": 338,
           "retrievedRecords": 6,
-          "historyRecords": 69
+          "historyRecords": 71
         }
       ]
     },
@@ -97,15 +97,15 @@
       "recallAt1": 0.8,
       "recallAt5": 0.9,
       "mrr": 0.825,
-      "latencyP50Ms": 0,
-      "latencyMaxMs": 0,
+      "latencyP50Ms": 2,
+      "latencyMaxMs": 5,
       "rows": [
         {
           "query": "What is our policy when storms threaten deliveries?",
           "expected": "doctrine:storm-policy",
           "rank": 1,
           "top": "doctrine:storm-policy",
-          "latencyMs": 0,
+          "latencyMs": 5,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -113,7 +113,7 @@
           "expected": "decision:jp-storm",
           "rank": 1,
           "top": "decision:jp-storm",
-          "latencyMs": 0,
+          "latencyMs": 1,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -121,7 +121,7 @@
           "expected": "inventory:telescope-kit:shortage",
           "rank": null,
           "top": "audit:duplicate-gifts",
-          "latencyMs": 0,
+          "latencyMs": 2,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -129,7 +129,7 @@
           "expected": "recipient:R-07:constraint",
           "rank": 4,
           "top": "doctrine:storm-policy",
-          "latencyMs": 0,
+          "latencyMs": 2,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -137,7 +137,7 @@
           "expected": "recipient:R-07:preference",
           "rank": 1,
           "top": "recipient:R-07:preference",
-          "latencyMs": 0,
+          "latencyMs": 3,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -145,7 +145,7 @@
           "expected": "recipient:R-06:delivered",
           "rank": 1,
           "top": "recipient:R-06:delivered",
-          "latencyMs": 0,
+          "latencyMs": 1,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -153,7 +153,7 @@
           "expected": "reindeer:capacity",
           "rank": 1,
           "top": "reindeer:capacity",
-          "latencyMs": 0,
+          "latencyMs": 2,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -161,7 +161,7 @@
           "expected": "weather:DE",
           "rank": 1,
           "top": "weather:DE",
-          "latencyMs": 0,
+          "latencyMs": 2,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -169,7 +169,7 @@
           "expected": "weather:AU",
           "rank": 1,
           "top": "weather:AU",
-          "latencyMs": 0,
+          "latencyMs": 2,
           "matchQuality": "n/a (dev adapter)"
         },
         {
@@ -177,8 +177,98 @@
           "expected": "recipient:R-09:gift",
           "rank": 1,
           "top": "recipient:R-09:gift",
-          "latencyMs": 0,
+          "latencyMs": 1,
           "matchQuality": "n/a (dev adapter)"
+        }
+      ]
+    },
+    "repeated": {
+      "runs": 10,
+      "avgFullHistoryTokens": 59714.2,
+      "avgTargetedTokens": 3143.2,
+      "avgReductionPct": 94.74,
+      "avgQuality": 1,
+      "avgWallMs": 141.5,
+      "perRun": [
+        {
+          "missionId": "BENCH-DEV-R-0",
+          "wallMs": 511,
+          "fullHistoryTokens": 56988,
+          "targetedTokens": 3149,
+          "reductionPct": 94.5,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-1",
+          "wallMs": 27,
+          "fullHistoryTokens": 57006,
+          "targetedTokens": 3147,
+          "reductionPct": 94.5,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-2",
+          "wallMs": 41,
+          "fullHistoryTokens": 57892,
+          "targetedTokens": 3147,
+          "reductionPct": 94.6,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-3",
+          "wallMs": 49,
+          "fullHistoryTokens": 58543,
+          "targetedTokens": 3147,
+          "reductionPct": 94.6,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-4",
+          "wallMs": 173,
+          "fullHistoryTokens": 59367,
+          "targetedTokens": 3147,
+          "reductionPct": 94.7,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-5",
+          "wallMs": 41,
+          "fullHistoryTokens": 60106,
+          "targetedTokens": 3147,
+          "reductionPct": 94.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-6",
+          "wallMs": 21,
+          "fullHistoryTokens": 60845,
+          "targetedTokens": 3147,
+          "reductionPct": 94.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-7",
+          "wallMs": 22,
+          "fullHistoryTokens": 61652,
+          "targetedTokens": 3147,
+          "reductionPct": 94.9,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-8",
+          "wallMs": 150,
+          "fullHistoryTokens": 61939,
+          "targetedTokens": 3127,
+          "reductionPct": 95,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-DEV-R-9",
+          "wallMs": 380,
+          "fullHistoryTokens": 62804,
+          "targetedTokens": 3127,
+          "reductionPct": 95,
+          "quality": 1
         }
       ]
     }
@@ -186,109 +276,109 @@
   "meko": {
     "backend": "meko live, datapack 110e3770-c347-4f5b-9631-e713a06fcc91",
     "endpoint": "https://mcp.mekodata.ai/mcp",
-    "missionId": "BENCH-my3n42tj",
-    "wallMs": 26125,
+    "missionId": "BENCH-my3oqbtc",
+    "wallMs": 26459,
     "tokens": {
       "retrievals": 10,
-      "fullHistoryTokens": 44121,
-      "targetedTokens": 1840,
-      "reductionPct": 95.8,
+      "fullHistoryTokens": 70062,
+      "targetedTokens": 1728,
+      "reductionPct": 97.5,
       "perStep": [
         {
           "agentId": "santa-commander",
           "step": "storm policy doctrine safety overrides schedule",
-          "fullHistoryTokens": 1086,
-          "targetedTokens": 259,
-          "retrievedRecords": 5,
-          "historyRecords": 32
+          "fullHistoryTokens": 3808,
+          "targetedTokens": 201,
+          "retrievedRecords": 2,
+          "historyRecords": 83
         },
         {
           "agentId": "gift-intelligence",
           "step": "recipient preferences gift constraints delivered history",
-          "fullHistoryTokens": 1768,
-          "targetedTokens": 141,
+          "fullHistoryTokens": 4418,
+          "targetedTokens": 146,
           "retrievedRecords": 4,
-          "historyRecords": 36
+          "historyRecords": 88
         },
         {
           "agentId": "workshop-ops",
-          "step": "inventory shortage recipient constraint incompatible",
-          "fullHistoryTokens": 2431,
-          "targetedTokens": 213,
+          "step": "inventory shortage recipient constraint incompatible gift compatibility policy",
+          "fullHistoryTokens": 5088,
+          "targetedTokens": 275,
           "retrievedRecords": 6,
-          "historyRecords": 43
+          "historyRecords": 95
         },
         {
           "agentId": "weather-intel",
           "step": "weather hazards storms previous regions",
-          "fullHistoryTokens": 3322,
-          "targetedTokens": 91,
+          "fullHistoryTokens": 6095,
+          "targetedTokens": 66,
           "retrievedRecords": 3,
-          "historyRecords": 51
+          "historyRecords": 103
         },
         {
           "agentId": "sleigh-logistics",
           "step": "weather hazard storm severity doctrine reroute policy",
-          "fullHistoryTokens": 4101,
-          "targetedTokens": 72,
+          "fullHistoryTokens": 6700,
+          "targetedTokens": 146,
           "retrievedRecords": 2,
-          "historyRecords": 62
+          "historyRecords": 112
         },
         {
           "agentId": "reindeer-ops",
           "step": "reindeer readiness rest capacity route plan load",
-          "fullHistoryTokens": 4841,
-          "targetedTokens": 195,
-          "retrievedRecords": 4,
-          "historyRecords": 70
+          "fullHistoryTokens": 7337,
+          "targetedTokens": 213,
+          "retrievedRecords": 3,
+          "historyRecords": 118
         },
         {
           "agentId": "santa-commander",
           "step": "doctrine storm policy decision reroute reindeer capacity",
-          "fullHistoryTokens": 5366,
-          "targetedTokens": 247,
+          "fullHistoryTokens": 7890,
+          "targetedTokens": 244,
           "retrievedRecords": 5,
-          "historyRecords": 73
+          "historyRecords": 121
         },
         {
           "agentId": "sleigh-logistics",
           "step": "decision jp storm approved reroute",
-          "fullHistoryTokens": 6414,
-          "targetedTokens": 217,
-          "retrievedRecords": 4,
-          "historyRecords": 83
+          "fullHistoryTokens": 8966,
+          "targetedTokens": 137,
+          "retrievedRecords": 3,
+          "historyRecords": 131
         },
         {
           "agentId": "audit-compliance",
           "step": "decision evidence route plan doctrine",
-          "fullHistoryTokens": 6919,
-          "targetedTokens": 188,
-          "retrievedRecords": 4,
-          "historyRecords": 85
+          "fullHistoryTokens": 9349,
+          "targetedTokens": 161,
+          "retrievedRecords": 3,
+          "historyRecords": 133
         },
         {
           "agentId": "sleigh-logistics",
           "step": "decision jp storm approved reroute",
-          "fullHistoryTokens": 7873,
-          "targetedTokens": 217,
-          "retrievedRecords": 4,
-          "historyRecords": 91
+          "fullHistoryTokens": 10411,
+          "targetedTokens": 139,
+          "retrievedRecords": 3,
+          "historyRecords": 140
         }
       ]
     },
     "accuracy": {
       "recallAt1": 0.9,
-      "recallAt5": 1,
-      "mrr": 0.95,
-      "latencyP50Ms": 559,
-      "latencyMaxMs": 2081,
+      "recallAt5": 0.9,
+      "mrr": 0.9,
+      "latencyP50Ms": 1150,
+      "latencyMaxMs": 2501,
       "rows": [
         {
           "query": "What is our policy when storms threaten deliveries?",
           "expected": "doctrine:storm-policy",
           "rank": 1,
           "top": "doctrine:storm-policy",
-          "latencyMs": 2081,
+          "latencyMs": 1139,
           "matchQuality": "low"
         },
         {
@@ -296,7 +386,7 @@
           "expected": "decision:jp-storm",
           "rank": 1,
           "top": "decision:jp-storm",
-          "latencyMs": 890,
+          "latencyMs": 2093,
           "matchQuality": "mid"
         },
         {
@@ -304,7 +394,7 @@
           "expected": "inventory:telescope-kit:shortage",
           "rank": 1,
           "top": "inventory:telescope-kit:shortage",
-          "latencyMs": 553,
+          "latencyMs": 2501,
           "matchQuality": "low"
         },
         {
@@ -312,7 +402,7 @@
           "expected": "recipient:R-07:constraint",
           "rank": 1,
           "top": "recipient:R-07:constraint",
-          "latencyMs": 540,
+          "latencyMs": 1089,
           "matchQuality": "low"
         },
         {
@@ -320,7 +410,7 @@
           "expected": "recipient:R-07:preference",
           "rank": 1,
           "top": "recipient:R-07:preference",
-          "latencyMs": 540,
+          "latencyMs": 1096,
           "matchQuality": "mid"
         },
         {
@@ -328,7 +418,7 @@
           "expected": "recipient:R-06:delivered",
           "rank": 1,
           "top": "recipient:R-06:delivered",
-          "latencyMs": 725,
+          "latencyMs": 1433,
           "matchQuality": "low"
         },
         {
@@ -336,7 +426,7 @@
           "expected": "reindeer:capacity",
           "rank": 1,
           "top": "reindeer:capacity",
-          "latencyMs": 354,
+          "latencyMs": 852,
           "matchQuality": "mid"
         },
         {
@@ -344,15 +434,15 @@
           "expected": "weather:DE",
           "rank": 1,
           "top": "weather:DE",
-          "latencyMs": 556,
+          "latencyMs": 1031,
           "matchQuality": "low"
         },
         {
           "query": "Why was Sydney airspace a problem?",
           "expected": "weather:AU",
-          "rank": 2,
+          "rank": null,
           "top": "decision:au-closure",
-          "latencyMs": 692,
+          "latencyMs": 1199,
           "matchQuality": "low"
         },
         {
@@ -360,10 +450,93 @@
           "expected": "recipient:R-09:gift",
           "rank": 1,
           "top": "recipient:R-09:gift",
-          "latencyMs": 559,
+          "latencyMs": 1150,
           "matchQuality": "mid"
         }
       ]
+    },
+    "repeated": {
+      "runs": 9,
+      "avgFullHistoryTokens": 73460.11,
+      "avgTargetedTokens": 1615.78,
+      "avgReductionPct": 97.8,
+      "avgQuality": 1,
+      "avgWallMs": 20565.11,
+      "perRun": [
+        {
+          "missionId": "BENCH-my3oqbtc-R-0",
+          "wallMs": 22107,
+          "fullHistoryTokens": 69944,
+          "targetedTokens": 1576,
+          "reductionPct": 97.7,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-1",
+          "wallMs": 20026,
+          "fullHistoryTokens": 70745,
+          "targetedTokens": 1582,
+          "reductionPct": 97.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-2",
+          "wallMs": 21259,
+          "fullHistoryTokens": 71559,
+          "targetedTokens": 1582,
+          "reductionPct": 97.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-3",
+          "wallMs": 19610,
+          "fullHistoryTokens": 72616,
+          "targetedTokens": 1615,
+          "reductionPct": 97.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-4",
+          "wallMs": 21318,
+          "fullHistoryTokens": 73401,
+          "targetedTokens": 1615,
+          "reductionPct": 97.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-5",
+          "wallMs": 19845,
+          "fullHistoryTokens": 74198,
+          "targetedTokens": 1615,
+          "reductionPct": 97.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-6",
+          "wallMs": 20583,
+          "fullHistoryTokens": 74994,
+          "targetedTokens": 1615,
+          "reductionPct": 97.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-7",
+          "wallMs": 20408,
+          "fullHistoryTokens": 76864,
+          "targetedTokens": 1694,
+          "reductionPct": 97.8,
+          "quality": 1
+        },
+        {
+          "missionId": "BENCH-my3oqbtc-R-8",
+          "wallMs": 19930,
+          "fullHistoryTokens": 76820,
+          "targetedTokens": 1648,
+          "reductionPct": 97.9,
+          "quality": 1
+        }
+      ],
+      "note": "N-1 repeated runs after the headline run above (N live runs in total). Repeats skip conversation_add_message to conserve the Meko turn quota; retrieval and writes are identical."
     }
   }
 }

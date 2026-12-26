@@ -32,7 +32,11 @@ Repo: github.com/DaCameraGirl/SantaOps (private until owner approves going publi
 - [x] Dashboard UI (command center + Memory Intelligence), captioned demo video docs/video/santaops-demo.mp4 (2:30)
 - [x] Tests: 23 unit/integration, 12 browser checks (live), live probe, live benchmark
 - [x] Docs: README, docs/ARCHITECTURE.md, docs/MEKO-INTEGRATION.md, docs/SUBMISSION.md
-- [ ] Production deploy (Vercel connector authorization pending; needs MEKO_API_KEY + MEKO_DATAPACK_ID + SANTAOPS_CONTEXT_BACKEND=meko env vars)
+- [x] Quota protection: caches, per-client + global cooldown, daily cap, SANTAOPS_LIVE_RUNS switch; recorded live replays in public/recordings (scripts/record-demos.ts, Meko-only)
+- [x] Release audit: no credentials in history; probe email redacted in tree; history scrub prepared (scripts/release/scrub-history.ps1), NOT run (needs approval)
+- [x] Desktop release folder: %USERPROFILE%\OneDrive\Desktop\SantaOps-Competition-Release (CHECKLIST.md)
+- [x] Release candidate tag: v1.0.0-rc1
+- [ ] Production deploy (Vercel connector authorization pending; env: SANTAOPS_CONTEXT_BACKEND=meko, MEKO_API_KEY, MEKO_DATAPACK_ID, cooldown/cap vars). Deployment URL: pending
 - [ ] Owner: approve making repo public, upload video, submit on HackerEarth (see docs/release/OWNER-ACTIONS.md)
 
 ## Commands

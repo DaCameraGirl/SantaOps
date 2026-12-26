@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>com.angela.santaops.origin-tunnel</string>
+	<key>ProgramArguments</key><array><string>/bin/sh</string><string>__HOME__/SantaOps/ops/origin-tunnel.sh</string></array>
+	<key>RunAtLoad</key><true/>
+	<key>KeepAlive</key><true/>
+	<key>ThrottleInterval</key><integer>5</integer>
+	<key>StandardOutPath</key><string>__HOME__/SantaOps/logs/origin-tunnel.out.log</string>
+	<key>StandardErrorPath</key><string>__HOME__/SantaOps/logs/origin-tunnel.err.log</string>
+	<key>ProcessType</key><string>Background</string>
+	<key>LowPriorityIO</key><true/>
+</dict>
+</plist>

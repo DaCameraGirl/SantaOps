@@ -1,0 +1,4 @@
+﻿Copyright 2026 Angela Nelson (DaCameraGirl)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Third-party components in public/vendor keep their own licenses: d3 and topojson-client (ISC), Natural Earth data via world-atlas (public domain).

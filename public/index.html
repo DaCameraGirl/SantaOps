@@ -32,10 +32,42 @@
   </header>
   <div id="bootStatus" class="boot-status boot-loading" role="status" aria-live="polite"><span>Connecting to the SantaOps mission API…</span></div>
 
+  <details id="judgeGuide" class="guide">
+    <summary><strong>New here? How to evaluate SantaOps in 3 minutes</strong><span class="dim">Judge guide</span></summary>
+    <div class="guide-body">
+      <ol>
+        <li><strong>Pick a mission</strong> under Mission scenarios and press <em class="kbd">▶ Replay recorded</em>. Start with <strong>Christmas Eve Global Delivery</strong>, then try <strong>Weather Agent Failure</strong> and <strong>Cold Restart Recall</strong>.</li>
+        <li><strong>Follow the mission status</strong> at the top: state (Ready, Running, Completed, Recovered, Failed), progress, elapsed time and, in plain language, what the current agent is doing.</li>
+        <li><strong>Watch the agents work through shared memory.</strong> The Operations log narrates every step. Memory Intelligence shows the agent flow through the Meko datapack, what each agent retrieved, version changes and conflicts, token savings and the decision audit.</li>
+        <li><strong>Read the results summary</strong> when the mission ends: outcome, agents involved, memory reads and writes, decisions, reroutes, recovered failures and token reduction.</li>
+        <li><strong>Check the evidence.</strong> Open Decision audit and Explain this decision to see the exact Meko memories behind each choice.</li>
+      </ol>
+      <p><strong>Live API vs recorded replay.</strong> The badge in the header shows only whether this site's API is connected to live Meko. Replays play back missions previously recorded live on Meko and make no new Meko calls; the mission status always says which one you are watching. Agent failures in the failure scenarios are simulated on purpose to show recovery.</p>
+      <p><strong>Running a fresh live mission.</strong> Live runs use the team's Meko free-tier quota, so they need an operator pass. Authorized judges can ask the team on HackerEarth for a one-time judge link. The pass is removed from the address bar on arrival and kept only in that browser tab; it is never shown on screen or stored on the server side. Even with a pass, the server allows one mission at a time, a 30-second global cooldown, a 2-minute cooldown per visitor and 40 live runs per day, and it is rotated after judging. No API key ever reaches the browser.</p>
+    </div>
+  </details>
+
   <main id="main" class="grid">
-    <section class="panel scenarios" aria-labelledby="scnTitle">
+    <section class="panel status" id="missionStatus" aria-labelledby="statusTitle" data-state="ready">
+      <div class="status-top">
+        <div class="status-main">
+          <h2 id="statusTitle" class="sr-only">Mission status</h2>
+          <span id="msState" class="ms-state" role="status" aria-live="polite">Ready</span>
+          <div class="ms-title"><strong id="msScenario">Choose a mission to begin</strong><span id="msSource" class="ms-source">No mission playing</span><span id="replayLabel" class="replay-label" hidden></span></div>
+        </div>
+        <div class="ms-metrics">
+          <div><span>Step</span><strong id="msStep">–</strong></div>
+          <div><span>Elapsed</span><strong id="msElapsed">0:00</strong></div>
+        </div>
+      </div>
+      <div class="ms-progress" role="progressbar" aria-label="Mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="msBar"></div></div>
+      <p id="msNow" class="ms-now" aria-live="polite">Press <strong>▶ Replay recorded</strong> on any mission to watch eight agents coordinate through one shared Meko memory.</p>
+      <button type="button" id="msPick" class="ms-pick">Choose a mission ↓</button>
+      <ul id="msAgents" class="ms-agents" aria-label="Agent status"></ul>
+    </section>
+    <section class="panel scenarios" id="scenarios" aria-labelledby="scnTitle">
       <h2 id="scnTitle">Mission scenarios</h2>
-      <p class="hint">“Run live” executes the mission on the server against the live Meko datapack (rate-limited to protect the free-tier quota). “Replay recorded” plays back a labelled, previously recorded live Meko run without new Meko calls.</p>
+      <p class="hint"><strong>▶ Replay recorded</strong> plays a mission previously recorded live on Meko, with no new Meko calls. Running a fresh live mission needs an operator pass (see the judge guide).</p>
       <ul id="scenarioList" class="scenario-list"></ul>
       <div class="replay-controls">
         <label for="speed">Replay speed</label>
@@ -51,7 +83,7 @@
       <div class="globe-wrap">
         <canvas id="globe" role="img" aria-label="Globe showing delivery regions, routes and hazards"></canvas>
         <div id="missionBanner" class="mission-banner" hidden></div>
-        <div id="replayLabel" class="replay-label" role="status" hidden></div>
+        <div id="msResults" class="ms-results" role="region" aria-label="Mission results summary" hidden></div>
       </div>
       <ol id="routeTable" class="route-table" aria-label="Route status"></ol>
     </section>

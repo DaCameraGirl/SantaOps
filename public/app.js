@@ -49,6 +49,7 @@ function sizeGlobe() {
   globe.canvas.width = r.width * dpr; globe.canvas.height = r.height * dpr; globe.dpr = dpr; globe.dirty = true;
 }
 addEventListener("resize", sizeGlobe);
+if ("ResizeObserver" in window) new ResizeObserver(() => sizeGlobe()).observe(document.querySelector(".globe-wrap"));
 function orderedRegions() { return [...(state.world?.regions ?? [])].sort((a, b) => b.timezoneOffset - a.timezoneOffset); }
 function drawGlobe() {
   const cv = globe.canvas, g = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -183,18 +184,113 @@ function flowEdge(from, to, kind) {
   if (kind === "conflict") d3.select("#coreGlow").transition().duration(150).attr("r", 62).transition().duration(500).attr("r", 46);
 }
 
+/* ---------------- Mission status: state, progress, plain-language narration, results ---------------- */
+const STATE_LABEL = { ready: "Ready", loading: "Starting", running: "Running", completed: "Completed", recovered: "Recovered", failed: "Failed" };
+const ms = { t0: 0, timer: 0, total: 0, step: 0 };
+const fmtElapsed = (ms_) => { const s = Math.max(0, Math.round(ms_ / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function setMissionState(st) {
+  $("#missionStatus").dataset.state = st;
+  $("#msState").textContent = STATE_LABEL[st] ?? st;
+}
+function startClock() { ms.t0 = performance.now(); clearInterval(ms.timer); ms.timer = setInterval(() => ($("#msElapsed").textContent = fmtElapsed(performance.now() - ms.t0)), 250); $("#msElapsed").textContent = "0:00"; }
+function stopClock() { clearInterval(ms.timer); $("#msElapsed").textContent = fmtElapsed(performance.now() - ms.t0); }
+function setProgress(step, total) {
+  ms.step = step; ms.total = total;
+  const pct = total ? Math.round((100 * step) / total) : 0;
+  $("#msBar").style.width = `${pct}%`; $(".ms-progress").setAttribute("aria-valuenow", String(pct));
+  $("#msStep").textContent = total ? `${step} / ${total}` : "–";
+}
+function renderAgentStrip() {
+  $("#msAgents").innerHTML = state.agents.map((a) => `<li data-strip="${a.id}" style="--agent-color:${a.color}"><span class="dot" aria-hidden="true"></span><span class="nm">${esc(a.name)}</span><span class="st">idle</span></li>`).join("");
+}
+function stripAgent(id, st) {
+  const li = document.querySelector(`[data-strip="${id}"]`); if (!li) return;
+  if (st) { li.dataset.st = st; li.querySelector(".st").textContent = st; }
+}
+function stripActive(id) {
+  document.querySelectorAll("#msAgents li.on").forEach((x) => x.classList.remove("on"));
+  const li = document.querySelector(`[data-strip="${id}"]`); if (!li) return;
+  li.classList.add("on"); if (!li.dataset.st || li.dataset.st === "idle") stripAgent(id, "active");
+}
+const clip = (s, n = 140) => { s = String(s ?? ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+/** Plain-language description of one mission event. */
+function narrate(e) {
+  const who = nameOf(e.agentId), to = e.toAgent ? nameOf(e.toAgent) : "", d = e.data ?? {};
+  switch (e.type) {
+    case "mission.start": return `${who} opens the mission: ${e.summary}.`;
+    case "agent.session.start": return `${who} starts work and connects to the shared Meko datapack.`;
+    case "context.retrieve": {
+      const n = (d.records?.length ?? 0) + (d.knowledge?.length ?? 0);
+      const tok = d.tokens ? ` It needed ${d.tokens.targeted.toLocaleString()} tokens of context instead of ${d.tokens.full.toLocaleString()} for the full history.` : "";
+      return `${who} asks shared memory about “${d.query ?? "its task"}” and gets ${n} relevant item${n === 1 ? "" : "s"}.${tok}`;
+    }
+    case "context.write": return d.dedup ? `${who} tries to save a fact that is already in shared memory, so the duplicate is skipped.` : `${who} saves to shared memory for the other agents: ${clip(d.text ?? e.summary)}`;
+    case "context.version": return `Memory & Context keeps the history: ${d.key ?? "a record"} gets a new version, and the old one is marked superseded.`;
+    case "context.conflict": return `Conflict: two agents report different values for ${d.key ?? "the same fact"}. Memory & Context steps in.`;
+    case "context.resolve": return `Memory & Context resolves the conflict: ${e.summary}.`;
+    case "recommendation": return `${who} recommends${to ? ` to ${to}` : ""}: ${e.summary}.`;
+    case "decision": return `${who} decides: ${e.summary}.`;
+    case "handoff": return `${who} hands off${to ? ` to ${to}` : ""}: ${e.summary}.`;
+    case "weather.hazard": return `Weather Intelligence reports a hazard: ${e.summary}.`;
+    case "route.update": return `Sleigh Logistics updates the route: ${e.summary}.`;
+    case "agent.failure": return `Simulated fault, injected on purpose for this demo. ${who} reports: ${e.summary}. The system retries before giving up.`;
+    case "agent.retry": return `${who} retries: ${e.summary}.`;
+    case "agent.degraded": return `${who} is now marked degraded. The other agents carry on using what it already stored in shared memory.`;
+    case "agent.restart": return `${who} restarts with an empty working memory and reloads its earlier decisions from Meko.`;
+    case "audit": return `Audit & Compliance checks every decision against its evidence: ${e.summary}.`;
+    case "artifact.store": return `Audit & Compliance stores the audit report in the Meko datapack as an artifact.`;
+    case "mission.complete": return `Mission complete: ${e.summary}.`;
+    default: return `${who}: ${e.summary}.`;
+  }
+}
+function missionTitle(id) { return state.scenarios?.find((s) => s.id === id)?.title ?? id; }
+function renderResults(res, outcome) {
+  const ev = res.events;
+  const count = (t) => ev.filter((e) => e.type === t).length;
+  const writes = ev.filter((e) => e.type === "context.write" && !e.data?.dedup).length;
+  const reads = count("context.retrieve"), conflicts = count("context.resolve"), versions = count("context.version");
+  const rerouted = (res.routes ?? []).filter((r) => r.status === "rerouted").length;
+  const agentsUsed = new Set(ev.map((e) => e.agentId)).size;
+  const full = res.tokens.reduce((n, x) => n + x.fullHistoryTokens, 0), tgt = res.tokens.reduce((n, x) => n + x.targetedTokens, 0);
+  const red = full ? (100 * (1 - tgt / full)).toFixed(1) + "%" : "–";
+  const auditEv = ev.find((e) => e.type === "audit");
+  const auditOk = auditEv ? !(auditEv.data?.issues?.length) : null;
+  const failed = (res.health ?? []).filter((h) => h.failures > 0 || h.status !== "healthy");
+  const recovery = failed.map((h) => {
+    const restarted = h.status === "restarted";
+    return `<li><strong>${esc(nameOf(h.agentId))}</strong> ${restarted ? "was restarted on purpose with empty working memory and recovered its earlier decisions from Meko." : `failed ${h.failures} time${h.failures === 1 ? "" : "s"} (a simulated fault). After ${h.retries} retr${h.retries === 1 ? "y" : "ies"} it was marked ${esc(h.status)}, and the other agents completed the mission from what was already in shared memory.`}</li>`;
+  }).join("");
+  const head = { completed: "Mission completed successfully", recovered: "Mission completed after recovering from a failure", failed: "Mission did not complete" }[outcome];
+  const kpis = [
+    ["Agents involved", `${agentsUsed} / ${state.agents.length}`], ["Steps", ev.length], ["Memory writes", writes], ["Memory retrievals", reads],
+    ["Decisions approved", (res.decisions ?? []).length], ["Conflicts resolved", conflicts], ["Versions created", versions], ["Routes rerouted", `${rerouted} / ${(res.routes ?? []).length}`],
+    ["Context tokens", `${tgt.toLocaleString()} vs ${full.toLocaleString()}`], ["Token reduction", red],
+    ["Audit", auditOk === null ? "–" : auditOk ? "Passed" : "Issues found"], ["Consistency issues", (res.consistencyIssues ?? []).length],
+  ];
+  $("#msResults").innerHTML = `<div class="res-head"><h3>${esc(head)}</h3><button type="button" class="res-close" aria-label="Dismiss results summary">Dismiss</button></div>
+    <p class="res-sub">${esc(missionTitle(res.scenarioId))} · ${res.recording ? "recorded live Meko run, replayed" : `live run on ${res.backend?.mode === "meko" ? "Meko" : "the development adapter"}`} · mission ${esc(res.missionId)}</p>
+    <dl class="res-kpis">${kpis.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    ${recovery ? `<div class="res-recovery"><h4>What went wrong, and how the team recovered</h4><ul>${recovery}</ul></div>` : ""}
+    <p class="res-next">See why each decision was made in <button type="button" class="linklike" data-goto="audit">Decision audit</button>, what each agent read in <button type="button" class="linklike" data-goto="retrievals">Context retrieved</button>, and the savings in <button type="button" class="linklike" data-goto="tokens">Token efficiency</button>.</p>`;
+  $("#main").dataset.outcome = outcome; $("#msResults").hidden = false;
+  $("#msResults .res-close").addEventListener("click", () => ($("#msResults").hidden = true));
+  $("#msResults").querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => { document.querySelector(`#memTabs button[data-tab="${b.dataset.goto}"]`)?.click(); $(".memory").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); }));
+}
+
 /* ---------------- Event replay ---------------- */
 function feedItem(e) {
   const li = document.createElement("li");
   li.className = `t-${e.type.replace(".", "-")}`;
   li.style.setProperty("--agent-color", color(e.agentId));
-  li.innerHTML = `<div class="meta"><span class="ty">${esc(e.type)}</span><span>${esc(e.correlationId.split("-").pop())} · #${e.seq}</span></div><div><strong>${esc(nameOf(e.agentId))}</strong>${e.toAgent ? ` → ${esc(nameOf(e.toAgent))}` : ""}: ${esc(e.summary)}</div>`;
+  li.innerHTML = `<div class="meta"><span class="ty">${esc(e.type)}</span><span>${esc(e.correlationId.split("-").pop())} · #${e.seq}</span></div><div class="say"><strong>${esc(nameOf(e.agentId))}</strong>${e.toAgent ? ` → ${esc(nameOf(e.toAgent))}` : ""}</div><div class="plain">${esc(narrate(e))}</div>`;
   const feed = $("#feed"); feed.prepend(li);
   while (feed.children.length > 160) feed.lastChild.remove();
 }
 function applyEvent(e) {
   feedItem(e);
   pulseAgent(e.agentId);
+  stripActive(e.agentId); $("#msNow").textContent = narrate(e);
+  if (e.type === "agent.failure") stripAgent(e.agentId, "failed"); else if (e.type === "agent.retry") stripAgent(e.agentId, "retrying"); else if (e.type === "agent.degraded") stripAgent(e.agentId, "degraded"); else if (e.type === "agent.restart") stripAgent(e.agentId, "restarted");
   $("#simClock").textContent = e.simTime.slice(11, 19) + " UTC";
   $("#corrNow").textContent = e.correlationId;
   const d = e.data ?? {};
@@ -229,34 +325,53 @@ function renderRoutes() {
 
 async function runScenario(id, btn, mode = "live") {
   if (state.playing) return;
-  if (mode === "live" && state.operatorLocked) { $("#missionBanner").hidden = false; $("#missionBanner").textContent = "Live Meko runs are operator-only here to protect the free quota. Replaying the recorded live run instead."; mode = "replay"; }
+  const lockedNote = mode === "live" && state.operatorLocked;
+  if (lockedNote) mode = "replay";
   document.querySelectorAll(".scenario-list button").forEach((b) => (b.disabled = true));
   btn.setAttribute("aria-busy", "true");
-  // On narrow screens the scenario list sits below the globe; bring the delivery theatre into view.
-  if (matchMedia("(max-width: 900px)").matches) $(".globe-panel")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  // On narrow screens bring the mission status and delivery theatre into view.
+  if (matchMedia("(max-width: 1099px)").matches) $("#missionStatus")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  $("#msResults").hidden = true; delete $("#main").dataset.outcome; renderAgentStrip(); setProgress(0, 0);
+  $("#msScenario").textContent = missionTitle(id);
+  $("#msSource").textContent = mode === "live" ? "Live run · executing on Meko now" : "Recorded replay · loading";
+  setMissionState("loading"); startClock();
+  $("#msNow").textContent = lockedNote ? "Live Meko runs are operator-only on the public site to protect the free quota, so this plays the recorded live run instead." : mode === "live" ? "Eight agents are working live against the Meko datapack. The full run takes about 20 to 40 seconds; playback starts when it finishes." : "Loading the recorded live Meko run…";
   $("#missionBanner").hidden = false; $("#missionBanner").textContent = mode === "live" ? "Agents working live on Meko…" : "Loading recorded live run…";
+  if (mode === "live") setMissionState("running");
+  let outcome = "failed";
   try {
     const res = mode === "live" ? await api("/api/missions", { method: "POST", body: JSON.stringify({ scenarioId: id, seed: 2026 }) }) : await api(`/recordings/${id}.json`);
     const rl = $("#replayLabel");
-    if (res.recording) { rl.hidden = false; rl.textContent = `RECORDED LIVE MEKO RUN · ${res.recording.recordedAt.slice(0, 16).replace("T", " ")} UTC · ${res.missionId} · replay, no new Meko calls`; }
-    else { rl.hidden = false; rl.textContent = `LIVE RUN · ${res.missionId} · executed just now on ${res.backend.mode === "meko" ? "Meko" : "the DEV adapter"}`; }
+    if (res.recording) { rl.hidden = false; rl.textContent = `RECORDED LIVE MEKO RUN · ${res.recording.recordedAt.slice(0, 16).replace("T", " ")} UTC · ${res.missionId} · replay, no new Meko calls`; $("#msSource").textContent = "Recorded replay · no new Meko calls"; }
+    else { rl.hidden = false; rl.textContent = `LIVE RUN · ${res.missionId} · executed just now on ${res.backend.mode === "meko" ? "Meko" : "the DEV adapter"}`; $("#msSource").textContent = `Live run · executed just now on ${res.backend.mode === "meko" ? "Meko" : "the development adapter (not Meko)"}`; }
     state.result = res; state.playing = true; state.hazards.clear(); state.routes.clear(); state.flowCounts.clear();
     d3.select("#edges").selectAll("*").remove(); $("#feed").innerHTML = ""; renderAgents(); renderRoutes();
     if (!res.recording) setBackend(res.backend);
+    setMissionState("running");
+    const total = res.events.length; let i = 0;
     for (const e of res.events) {
-      applyEvent(e);
+      applyEvent(e); setProgress(++i, total);
       await new Promise((r) => setTimeout(r, reduceMotion ? 60 : 1000 / Number($("#speed").value)));
     }
     for (const r of res.routes) state.routes.set(r.regionId, r);
-    renderRoutes(); renderAgents(res.health); renderMemoryTabs(res); loadDatapack();
+    renderRoutes(); renderAgents(res.health); renderMemoryTabs(res); if (!state.offline) loadDatapack();
+    for (const h of res.health ?? []) stripAgent(h.agentId, h.status === "healthy" ? (h.calls ? "done" : "idle") : h.status);
+    document.querySelectorAll("#msAgents li.on").forEach((x) => x.classList.remove("on"));
+    const complete = res.events.some((e) => e.type === "mission.complete");
+    const hadFault = res.events.some((e) => ["agent.failure", "agent.degraded", "agent.restart"].includes(e.type));
+    outcome = !complete ? "failed" : hadFault ? "recovered" : "completed";
+    $("#msNow").textContent = outcome === "recovered" ? "Mission finished. A simulated fault was handled: the team recovered using shared Meko memory. See the summary below." : outcome === "completed" ? "Mission finished successfully. See the results summary below." : "The mission ended before completing.";
+    renderResults(res, outcome);
   } catch (err) {
-    $("#missionBanner").textContent = err.status === 429 || err.status === 403 ? `Live runs are rate-limited to protect the Meko quota (${err.body?.error}${err.body?.retryAfterMs ? `, ${Math.ceil(err.body.retryAfterMs / 1000)}s` : ""}). Use “Replay recorded”.` : `Mission failed: ${err.message}`;
+    outcome = "failed";
+    const msg = err.status === 429 || err.status === 403 ? `Live runs are rate-limited to protect the Meko quota (${err.body?.error}${err.body?.retryAfterMs ? `, try again in ${Math.ceil(err.body.retryAfterMs / 1000)}s` : ""}). Use “Replay recorded” meanwhile.` : `Mission failed: ${err.message}. Recorded replays are still available.`;
+    $("#missionBanner").textContent = msg; $("#msNow").textContent = msg;
   } finally {
+    setMissionState(outcome); stopClock();
     state.playing = false; state.sleigh = null; btn.removeAttribute("aria-busy");
     document.querySelectorAll(".scenario-list button").forEach((b) => (b.disabled = false));
   }
 }
-
 /* ---------------- Memory Intelligence tabs ---------------- */
 function renderMemoryTabs(res) {
   const ret = res.events.filter((e) => e.type === "context.retrieve" && e.data?.records);
@@ -310,7 +425,7 @@ async function loadDatapack() {
 
 function setBackend(b) {
   const el = $("#backendBadge");
-  if (b.mode === "meko" && b.live) { el.className = "badge badge-live"; el.textContent = `LIVE MEKO · ${b.datapackName || b.datapackId}`; el.title = b.endpoint; }
+  if (b.mode === "meko" && b.live) { el.className = "badge badge-live"; el.textContent = `API CONNECTED · LIVE MEKO · ${b.datapackName || b.datapackId}`; el.title = `Live API status: this site is connected to the live Meko datapack (${b.endpoint}). Replays never call Meko.`; }
   else if (b.mode === "meko") { el.className = "badge badge-down"; el.textContent = "MEKO UNREACHABLE"; el.title = b.detail; }
   else { el.className = "badge badge-dev"; el.textContent = "DEV ADAPTER · NOT MEKO"; el.title = b.detail; }
 }
@@ -341,6 +456,7 @@ function setBootStatus(kind, text) {
   $("#bootRetry")?.addEventListener("click", () => location.reload());
 }
 let scenarioClickBound = false;
+$("#msPick")?.addEventListener("click", () => $("#scenarios").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }));
 (async function boot() {
   sizeGlobe(); requestAnimationFrame(globeLoop);
   setBootStatus("loading", "Connecting to the SantaOps mission API…");
@@ -356,7 +472,7 @@ let scenarioClickBound = false;
   const land = await landP;
   state.offline = offline;
   state.agents = health.agents; state.operatorLocked = offline || (health.limits?.operatorRequired && !operatorToken()); state.world = world; state.land = topojson.feature(land, land.objects.land);
-  setBackend(health.backend); renderAgents(); buildFlow(); renderRoutes();
+  state.scenarios = scenarios; setBackend(health.backend); renderAgents(); renderAgentStrip(); buildFlow(); renderRoutes();
   if (offline) { const el = $("#backendBadge"); el.className = "badge badge-down"; el.textContent = "LIVE API OFFLINE · RECORDED RUNS AVAILABLE"; setBootStatus("offline", "The live mission API is temporarily unreachable. Recorded live Meko runs are still available below."); }
   else setBootStatus(null);
   $("#scenarioList").innerHTML = scenarios.map((s) => `<li class="scn"><button data-scn="${s.id}" data-mode="live" aria-label="Run ${esc(s.title)} live on Meko"><strong>${esc(s.title)}</strong>${state.operatorLocked ? `<span class="lock">Live run: operator only</span>` : ""}<small>${esc(s.description)}</small></button><button class="replay" data-scn="${s.id}" data-mode="replay" aria-label="Replay recorded live run of ${esc(s.title)}">▶ Replay recorded</button></li>`).join("");

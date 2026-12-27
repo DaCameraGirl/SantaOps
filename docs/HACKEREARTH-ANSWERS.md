@@ -20,7 +20,7 @@ How SantaOps meets the theme briefs:
 ### Links
 - Live app: https://santaops.compassultra.com (self-hosted; public visitors replay labelled recorded live Meko runs; live runs are operator-only to protect the free Meko quota; recorded runs stay available if the live API is briefly unreachable)
 - Repository: https://github.com/DaCameraGirl/SantaOps
-- Demo video (2:55): [VIDEO_URL]
+- Demo video (2:53): [VIDEO_URL]
 
 ### Problem statement
 Multi-agent systems forget. Each agent keeps its own history, so when one agent learns something (a stock shortage, a customer constraint, a safety rule), the others either never hear about it or get the entire conversation history pasted into their prompts. That breaks in three ways. Agents act on stale or contradictory information. Prompts grow with every step, so cost climbs and the relevant facts get buried. And when something goes wrong, nobody can say which piece of information caused a decision. A crashed or restarted agent starts from zero.
@@ -68,8 +68,15 @@ Measured on live Meko Cloud on Dec 26, 2026 (UTC). Reproducible with `npm run be
 
 Methodology: the agents' decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are estimated prompt sizes, measured with a cl100k-compatible tokenizer, not billed model usage. Full details are in `docs/BENCHMARK-METHODOLOGY.md`.
 
+### Real-world applications
+The same pattern of specialist agents, one governed shared context and traced decisions carries directly beyond the Christmas theme:
+- Logistics and supply chain: inventory, routing, carrier capacity and disruptions handled by cooperating agents that never relearn what another agent already knows.
+- Operational intelligence: incident response and operations centres where every recommendation cites the evidence it used, and conflicting reports resolve by authority.
+- Resilient multi-agent systems: agents that crash, restart or degrade and carry on from shared memory, with an audit trail for compliance.
+- Lower cost at scale: each agent receives a targeted slice of context instead of the full history (about 98% fewer context tokens in our live runs).
+
 ### Architecture
-Browser dashboard (vanilla JS, 2D canvas globe with Natural Earth data, d3) → Node/TypeScript API (zod-validated contracts, correlation IDs, run lock, rate limits, caching) → mission runtime (eight agent sessions with retries, timeouts and health) → `ContextStore` interface → Meko Cloud via MCP Streamable HTTP (`mcp.mekodata.ai/mcp`), with REST for datapack bootstrap. Diagram: `docs/ARCHITECTURE.md`.
+Browser dashboard (vanilla JS, 2D canvas globe with Natural Earth data, d3) → Node/TypeScript API (zod-validated contracts, correlation IDs, run lock, rate limits, caching) → mission runtime (eight agent sessions with retries, timeouts and health) → `ContextStore` interface → Meko Cloud via MCP Streamable HTTP (`mcp.mekodata.ai/mcp`), with REST for datapack bootstrap. Diagram: `docs/ARCHITECTURE.md` (rendered: `docs/architecture.png`). Self-hosted behind a Cloudflare Tunnel; recorded live runs are served as static files, so judges can explore them even if the live API is briefly unavailable.
 
 ### Tech stack
 TypeScript, Node.js, Meko (MCP + REST) on YugabyteDB, @modelcontextprotocol/sdk, zod, gpt-tokenizer, d3, topojson-client, Natural Earth (world-atlas), Vitest, Playwright (headless). Self-hosted on macOS (launchd) behind a Cloudflare Tunnel.

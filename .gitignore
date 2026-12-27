@@ -13,3 +13,4 @@ docs/video/*.webm
 docs/video/raw*/
 !benchmarks/live/*.log
 dist/
+docs/video/.lead-ms

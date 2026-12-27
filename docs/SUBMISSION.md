@@ -4,7 +4,7 @@
 | Requirement | Status |
 |---|---|
 | Uses Meko as the context layer, on YugabyteDB | Done: live Meko Cloud datapack `SantaOps` |
-| Demo video under 5 minutes | Done: `docs/video/santaops-demo.mp4` (2:55, captioned). Upload to YouTube/Drive (owner action) |
+| Demo video under 5 minutes | Done: `docs/video/santaops-demo.mp4` (2:53, captioned, transcript `docs/video/TRANSCRIPT.md`). Upload to YouTube/Drive (owner action) |
 | Public or open-source GitHub repo with setup instructions | Public (Dec 26, 2026), Apache-2.0; setup verified from a logged-out clone (npm ci, build, 27/27 tests) |
 | Documentation: architecture and Meko usage (optional) | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md` |
 | Measured token or relevance numbers (optional) | `benchmarks/results.json`, summarised in README |
@@ -16,8 +16,8 @@
 |---|---|
 | Website | https://santaops.compassultra.com (public, verified Dec 27, 2026) |
 | Repository | https://github.com/DaCameraGirl/SantaOps (public) |
-| Demo video | `docs/video/santaops-demo.mp4`, 2:55, H.264 1440x900, plays end to end; upload link pending |
-| Architecture | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md`, `docs/DEPLOYMENT.md` |
+| Demo video | `docs/video/santaops-demo.mp4` (2:53, 1920x1080 H.264, captioned, recorded Dec 27, 2026 from the public site; transcript in `docs/video/TRANSCRIPT.md`). Every mission shown is a labelled recorded live Meko run; the fresh live execution is shown only as verified evidence. Upload link pending. |
+| Architecture | `docs/ARCHITECTURE.md` (diagram also as `docs/architecture.png`), `docs/MEKO-INTEGRATION.md`, `docs/DEPLOYMENT.md` |
 | Metrics | README "Theme 08 results table", `docs/BENCHMARK-METHODOLOGY.md`, `benchmarks/results.json` |
 | Answers to paste | `docs/HACKEREARTH-ANSWERS.md` |
 | Release candidate | tag `v1.0.0-rc2` |

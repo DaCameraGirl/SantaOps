@@ -1,12 +1,17 @@
 # Architecture
 
+A rendered copy of the diagram is in [architecture.png](architecture.png).
+
 ```mermaid
 flowchart LR
+  V["Visitor / judge browser"] -- HTTPS --> CF["Cloudflare edge<br/>TLS · existing tunnel"]
+  CF -- "tunnel (no open ports)" --> API
   subgraph Browser["Command center (public/)"]
-    UI[Globe · roster · ops log · Memory Intelligence]
+    UI["Mission status · globe · ops log<br/>Memory Intelligence · results summary"]
+    REC[("Recorded live Meko runs<br/>public/recordings/*.json")]
   end
-  subgraph Server["Node/TypeScript service"]
-    API["API service<br/>zod validation · correlation IDs · run lock · quota guard"]
+  subgraph Server["Node/TypeScript service, self-hosted, loopback only"]
+    API["API service<br/>zod validation · correlation IDs · run lock<br/>operator gate · cooldowns · daily cap"]
     RT["Mission runtime<br/>AgentSession: retrieve · remember · resilient()"]
     AG["8 agents<br/>deterministic policy logic"]
     CS{{ContextStore}}
@@ -14,10 +19,12 @@ flowchart LR
   subgraph Meko["Meko Cloud (YugabyteDB)"]
     MCP["MCP endpoint<br/>mcp.mekodata.ai/mcp"]
     REST["REST API<br/>api.mekodata.ai/api/v1"]
-    DP[("Datapack: SantaOps<br/>memories · conversations · traces")]
+    DP[("Datapack: SantaOps<br/>memories · knowledge · conversations · artifacts")]
   end
   DEV[("DevContextStore<br/>local JSON, NOT Meko")]
-  UI -- "POST /api/missions" --> API --> RT --> AG
+  V --- UI
+  UI -- "Replay recorded (no Meko calls)" --> REC
+  UI -- "POST /api/missions (operator only)" --> API --> RT --> AG
   AG --> RT --> CS
   CS -- "live" --> MCP --> DP
   CS -- "datapack discovery" --> REST --> DP

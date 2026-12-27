@@ -31,7 +31,7 @@ The owner keeps private operator notes (machines, coordination, history) outside
 
 ## Progress checkpoint
 - [x] Core, 8 agents, 7 scenarios, Meko and dev stores, API, server
-- [x] Dashboard (command center and Memory Intelligence), captioned demo video `docs/video/santaops-demo.mp4` (2:55, H.264, verified end to end)
+- [x] Dashboard (command center and Memory Intelligence), captioned demo video `docs/video/santaops-demo.mp4` (2:53, 1920x1080 H.264, re-recorded Dec 27, 2026 from the public site with `tests/e2e/demo-video.mjs`; transcript `docs/video/TRANSCRIPT.md`)
 - [x] Tests: 27 unit and integration; 21 browser checks with a live Meko mission; 58 control checks on desktop, tablet and phone; `tests/e2e/public.mjs` for the public URL
 - [x] Docs: README, ARCHITECTURE, MEKO-INTEGRATION, DEPLOYMENT, BENCHMARK-METHODOLOGY, SUBMISSION, HACKEREARTH-ANSWERS
 - [x] Quota protection: caches, operator-only live runs, global and per-visitor cooldowns, a daily cap kept across restarts, labelled recorded live replays

@@ -219,7 +219,8 @@ function narrate(e) {
   switch (e.type) {
     case "mission.start": return `${who} opens the mission: ${e.summary}.`;
     case "agent.session.start": return `${who} starts work and connects to the shared Meko datapack.`;
-    case "context.retrieve": {
+    case "context.retrieve": if (d.restartRecall !== undefined) return `${who} restarted with no local state. ${e.summary}${d.restartRecall ? ", so nothing was lost." : "."}`;
+    {
       const n = (d.records?.length ?? 0) + (d.knowledge?.length ?? 0);
       const tok = d.tokens ? ` It needed ${d.tokens.targeted.toLocaleString()} tokens of context instead of ${d.tokens.full.toLocaleString()} for the full history.` : "";
       return `${who} asks shared memory about “${d.query ?? "its task"}” and gets ${n} relevant item${n === 1 ? "" : "s"}.${tok}`;

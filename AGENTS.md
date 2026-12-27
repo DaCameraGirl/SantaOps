@@ -38,7 +38,7 @@ The owner keeps private operator notes (machines, coordination, history) outside
 - [x] Self-hosted production (`docs/DEPLOYMENT.md`): loopback only, automatic restart and monitoring, automatic rollback on a failed deploy
 - [x] Release review (`docs/release/PUBLIC-RELEASE-REVIEW.md`); personal information removed from history with the owner's approval (Dec 26, 2026); Apache-2.0 LICENSE and NOTICE added
 - [x] Repository public (Dec 26, 2026, owner-approved). Old cached commits accepted as is; no further cleanup, deletion or recreation. Logged-out clone verified: build and 27/27 tests
-- [ ] Verify the public URL end to end once the Cloudflare hostname exists
+- [x] Public URL verified end to end (Dec 27, 2026): public 23/23, browser 21/21 with a live Meko mission, controls 58/58, resilience 17/17, tunnel recovery 6.8 s. Evidence in `docs/evidence/public/`. Startup falls back to `public/recordings/bootstrap.json` when the API is unreachable.
 - [ ] Owner: upload the video, then submit on HackerEarth (`docs/release/OWNER-ACTIONS.md`)
 
 ## Commands
@@ -46,6 +46,6 @@ The owner keeps private operator notes (machines, coordination, history) outside
 - `sh ~/SantaOps/ops/deploy-release.sh <tar> <commit>` deploys on the host; `--rollback` rolls back.
 - `npm test` runs the unit and integration tests.
 - `node tests/e2e/controls.mjs` checks every control on three screen sizes, with no Meko calls.
-- `node tests/e2e/public.mjs` checks the public deployment.
+- `node tests/e2e/public.mjs` checks the public deployment; `node tests/e2e/resilience.mjs` checks loading, offline fallback and retry.
 - `npx tsx scripts/run-scenario.ts <id>` runs a scenario in the terminal.
 - `npm run meko:probe` verifies live Meko connectivity.

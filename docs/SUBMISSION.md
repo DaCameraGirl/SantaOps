@@ -8,13 +8,13 @@
 | Public or open-source GitHub repo with setup instructions | Public (Dec 26, 2026), Apache-2.0; setup verified from a logged-out clone (npm ci, build, 27/27 tests) |
 | Documentation: architecture and Meko usage (optional) | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md` |
 | Measured token or relevance numbers (optional) | `benchmarks/results.json`, summarised in README |
-| Live URL (not required by the rules; hosting is unrestricted) | https://santaops.compassultra.com, self-hosted on a macOS server behind a Cloudflare Tunnel. Goes public when Angela adds the hostname (OWNER-ACTIONS) |
+| Live URL (not required by the rules; hosting is unrestricted) | https://santaops.compassultra.com, self-hosted on a macOS server behind a Cloudflare Tunnel. Public and verified Dec 27, 2026 (see docs/DEPLOYMENT.md acceptance results and docs/evidence/public/) |
 | Theme 08 deliverable: at least 10 runs with and without Meko, plus a comparison table | Done: 10 keyword-baseline runs and 10 live Meko runs, table in README and `benchmarks/results.json` |
 
 ## Final package
 | Item | Value |
 |---|---|
-| Website | https://santaops.compassultra.com (public once the Cloudflare hostname is added) |
+| Website | https://santaops.compassultra.com (public, verified Dec 27, 2026) |
 | Repository | https://github.com/DaCameraGirl/SantaOps (public) |
 | Demo video | `docs/video/santaops-demo.mp4`, 2:55, H.264 1440x900, plays end to end; upload link pending |
 | Architecture | `docs/ARCHITECTURE.md`, `docs/MEKO-INTEGRATION.md`, `docs/DEPLOYMENT.md` |

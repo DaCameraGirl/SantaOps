@@ -77,3 +77,18 @@ After the hostname exists:
 2. `BASE_URL=https://santaops.compassultra.com node tests/e2e/controls.mjs` presses every control on desktop, tablet and phone as a public visitor.
 3. `BASE_URL=... OPERATOR_TOKEN=... node tests/e2e/browser.mjs` runs the full suite with one live Meko mission. Use it sparingly.
 4. Tunnel recovery: on the host, kill the `com.angela.santaops.origin-tunnel` process and poll the public `/api/healthz`. Cloudflare returns 502 until launchd reconnects (about 5 s), then 200.
+5. `BASE_URL=https://santaops.compassultra.com node tests/e2e/resilience.mjs` checks the connection states: normal load; live API unreachable, where the dashboard falls back to `public/recordings/bootstrap.json` (a static snapshot of agents, world and scenarios) so the recorded live Meko runs stay explorable, with a retry button; and a full outage, with a clear failure message and recovery on retry. It makes no Meko calls.
+6. Evidence: `BASE_URL=... OPERATOR_TOKEN=... node scripts/capture-public-evidence.mjs` runs one live mission through the public site and writes screenshots and a summary to `docs/evidence/public/`.
+
+### Acceptance results (Dec 27, 2026, public URL, production `7b54af5`)
+| Check | Result |
+|---|---|
+| DNS, HTTPS (Let's Encrypt via Cloudflare), HTTP -> HTTPS 301 | Pass |
+| `public.mjs` | 23/23 |
+| `browser.mjs` with one live Meko mission | 21/21 |
+| `controls.mjs` (desktop, tablet, phone) | 58/58 |
+| `resilience.mjs` (normal, API down on desktop and phone, full outage and retry) | 17/17 |
+| Tunnel recovery (origin tunnel killed) | Back to 200 after 6.8 s |
+| Live mission evidence | `docs/evidence/public/public-live-mission.json`: 8/8 agents, 61 events, 13 context writes, 11 retrievals, 12 routes (3 rerouted), 0 consistency issues, 1,790 vs 83,746 tokens |
+
+The first "API unavailable" report came from the minutes right after the hostname went live, while DNS was not yet resolving everywhere. One failed startup request used to blank the whole dashboard; startup now retries, falls back to the recorded runs and offers a retry.

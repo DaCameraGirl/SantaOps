@@ -1,0 +1,33 @@
+{
+  "capturedAt": "2026-12-27T11:38:52.562Z",
+  "site": "https://santaops.compassultra.com",
+  "ui": {
+    "badge": "LIVE MEKO · SantaOps",
+    "clock": "10:47:47 UTC",
+    "healthy": "8/8",
+    "records": "98",
+    "url": "https://santaops.compassultra.com/"
+  },
+  "missionId": "M-global-d-my5ry6n5",
+  "scenarioId": "global-delivery",
+  "backend": {
+    "mode": "meko",
+    "live": true,
+    "datapackName": "SantaOps",
+    "endpoint": "https://mcp.mekodata.ai/mcp"
+  },
+  "events": 61,
+  "completed": true,
+  "agentsInvolved": 8,
+  "contextWrites": 13,
+  "contextRetrievals": 11,
+  "decisions": 1,
+  "routes": 12,
+  "rerouted": 3,
+  "tokens": {
+    "targeted": 1790,
+    "full": 83746
+  },
+  "consistencyIssues": 0,
+  "wallMs": 29753
+}

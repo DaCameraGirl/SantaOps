@@ -58,3 +58,6 @@ SantaOps was designed and built from scratch for ContextCon between Dec 25 and D
 - Promotion to collective memory isn't used yet; self-learning is shown read-only.
 - Datapack bootstrap uses the REST API because of the MCP `conversation_id`/`datapack_id` dependency described in `docs/MEKO-INTEGRATION.md`.
 - Dependencies: Node 20+, a Meko account and API key, and any host that can run a Node service. Production is self-hosted (see `docs/DEPLOYMENT.md`).
+
+## Judge guide
+See `docs/JUDGES.md` (also built into the site): how to evaluate in 3 minutes, live API status vs recorded replay, simulated failures, and how authorized judges can run a fresh live mission without credentials being exposed and within enforced limits.

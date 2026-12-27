@@ -92,3 +92,12 @@ After the hostname exists:
 | Live mission evidence | `docs/evidence/public/public-live-mission.json`: 8/8 agents, 61 events, 13 context writes, 11 retrievals, 12 routes (3 rerouted), 0 consistency issues, 1,790 vs 83,746 tokens |
 
 The first "API unavailable" report came from the minutes right after the hostname went live, while DNS was not yet resolving everywhere. One failed startup request used to blank the whole dashboard; startup now retries, falls back to the recorded runs and offers a retry.
+### Demo experience update (Dec 27, 2026, production `c1d1f39`)
+| Check (public URL) | Result |
+|---|---|
+| `experience.mjs`: mission states, progress, narration, results summary, judge guide, layout (desktop, laptop, phone) | 59/59 |
+| `controls.mjs` | 58/58 |
+| `resilience.mjs` | 17/17 |
+| `public.mjs` | 27/27 |
+| `browser.mjs` with a live Meko mission | 21/21 |
+| Fresh live mission evidence | `docs/evidence/public/public-live-mission.json`: M-global-d-my5tqbd9, 8/8 agents, 3/12 rerouted, 0 consistency issues, 1,787 vs 86,149 tokens |

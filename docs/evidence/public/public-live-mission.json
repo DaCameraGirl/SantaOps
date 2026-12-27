@@ -1,14 +1,14 @@
 {
-  "capturedAt": "2026-12-27T11:38:52.562Z",
+  "capturedAt": "2026-12-27T12:28:46.041Z",
   "site": "https://santaops.compassultra.com",
   "ui": {
-    "badge": "LIVE MEKO · SantaOps",
+    "badge": "API CONNECTED · LIVE MEKO · SantaOps",
     "clock": "10:47:47 UTC",
     "healthy": "8/8",
-    "records": "98",
+    "records": "101",
     "url": "https://santaops.compassultra.com/"
   },
-  "missionId": "M-global-d-my5ry6n5",
+  "missionId": "M-global-d-my5tqbd9",
   "scenarioId": "global-delivery",
   "backend": {
     "mode": "meko",
@@ -25,9 +25,9 @@
   "routes": 12,
   "rerouted": 3,
   "tokens": {
-    "targeted": 1790,
-    "full": 83746
+    "targeted": 1787,
+    "full": 86149
   },
   "consistencyIssues": 0,
-  "wallMs": 29753
+  "wallMs": 29829
 }

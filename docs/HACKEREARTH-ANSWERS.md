@@ -64,7 +64,7 @@ Measured on live Meko Cloud on Dec 26, 2026 (UTC). Reproducible with `npm run be
 - `context_search` latency: p50 1,150 ms.
 - Persistence: a cold restart in a new process recalled 4 of 4 prior decisions and preferences. A restarted Logistics agent recalled Santa's approved reroute. A doctrine stored in one mission decided a later one.
 - Failure recovery: after three timeouts, Logistics planned from three hazards remembered in Meko.
-- Tests: 28 unit and integration tests. On the public site (Dec 27, 2026): 23 deployment checks, 21 headless browser checks including a live Meko mission, 58 control checks covering every button and tab on desktop, tablet and phone, and 17 connection-state checks (API down falls back to recorded runs, with retry). Live mission evidence from the public site: `docs/evidence/public/`.
+- Tests: 28 unit and integration tests. On the public site (Dec 27, 2026): 23 deployment checks, 21 headless browser checks including a live Meko mission, 58 control checks covering every button and tab on desktop, tablet and phone, 17 connection-state checks (API down falls back to recorded runs, with retry), and 59 first-visitor experience checks (mission states, narration, results summary, judge guide, layout). Live mission evidence from the public site: `docs/evidence/public/`.
 
 Methodology: the agents' decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are estimated prompt sizes, measured with a cl100k-compatible tokenizer, not billed model usage. Full details are in `docs/BENCHMARK-METHODOLOGY.md`.
 

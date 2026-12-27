@@ -18,7 +18,7 @@ How SantaOps meets the theme briefs:
 - 08 Token efficiency: 8 agents share one context. There are 10 baseline runs and 10 live Meko runs on the same inputs, and the results table shows total tokens, tokens per task, latency, estimated cost and a quality score (README, "Theme 08 results table"). The methodology note is in `docs/BENCHMARK-METHODOLOGY.md`.
 
 ### Links
-- Live app: https://santaops.compassultra.com (self-hosted; public visitors see labelled recorded live Meko runs, live runs are operator-only to protect the free Meko quota)
+- Live app: https://santaops.compassultra.com (self-hosted; public visitors replay labelled recorded live Meko runs; live runs are operator-only to protect the free Meko quota; recorded runs stay available if the live API is briefly unreachable)
 - Repository: https://github.com/DaCameraGirl/SantaOps
 - Demo video (2:55): [VIDEO_URL]
 
@@ -64,7 +64,7 @@ Measured on live Meko Cloud on Dec 26, 2026 (UTC). Reproducible with `npm run be
 - `context_search` latency: p50 1,150 ms.
 - Persistence: a cold restart in a new process recalled 4 of 4 prior decisions and preferences. A restarted Logistics agent recalled Santa's approved reroute. A doctrine stored in one mission decided a later one.
 - Failure recovery: after three timeouts, Logistics planned from three hazards remembered in Meko.
-- Tests: 27 unit and integration tests; 21 headless browser checks against the production deployment with a live Meko mission; 58 control checks covering every button and tab on desktop, tablet and phone.
+- Tests: 28 unit and integration tests. On the public site (Dec 27, 2026): 23 deployment checks, 21 headless browser checks including a live Meko mission, 58 control checks covering every button and tab on desktop, tablet and phone, and 17 connection-state checks (API down falls back to recorded runs, with retry). Live mission evidence from the public site: `docs/evidence/public/`.
 
 Methodology: the agents' decisions are deterministic and rule-based (no LLM calls), so runs are reproducible. Token figures are estimated prompt sizes, measured with a cl100k-compatible tokenizer, not billed model usage. Full details are in `docs/BENCHMARK-METHODOLOGY.md`.
 

@@ -195,3 +195,15 @@ ol.ev li { margin: 3px 0; }
 .card code, .rec code { word-break: break-all; overflow-wrap: anywhere; }
 .learn { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; margin: 0 0 10px; color: var(--silver-dim); }
 .learn strong { color: #fff; font-family: var(--font-mono); }
+
+/* Boot / connection states */
+.boot-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 8px 16px 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; border: 1px solid rgba(255,255,255,.14); }
+.boot-status[hidden] { display: none; }
+.boot-loading { background: rgba(120,160,220,.12); color: #d5dde9; }
+.boot-loading span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; vertical-align: -1px; animation: boot-spin .9s linear infinite; }
+.boot-offline { background: rgba(200,40,60,.16); border-color: var(--crimson); color: #fff; }
+.boot-offline button { font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 8px; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; min-height: 36px; }
+.boot-offline button:hover, .boot-offline button:focus-visible { background: #fff; color: #1a0f14; }
+.scn-loading { list-style: none; padding: 14px; opacity: .75; }
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .boot-loading span::before { animation: none; } }

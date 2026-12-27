@@ -35,6 +35,17 @@ describe("self-hosted server", () => {
   beforeAll(() => start(), 20_000);
   afterAll(stop);
 
+  it("redirects plain-HTTP Cloudflare visitors to HTTPS and serves HTTPS visitors", async () => {
+    const http = await fetch(`${BASE}/api/health?x=1`, { redirect: "manual", headers: { "cf-visitor": '{"scheme":"http"}' } });
+    expect(http.status).toBe(301);
+    expect(http.headers.get("location")).toMatch(/^https:\/\/127\.0\.0\.1:\d+\/api\/health\?x=1$/);
+    const https = await fetch(`${BASE}/recordings/bootstrap.json`, { headers: { "cf-visitor": '{"scheme":"https"}' } });
+    expect(https.status).toBe(200);
+    const snap = await https.json();
+    expect(snap.agents).toHaveLength(8);
+    expect(snap.scenarios).toHaveLength(7);
+    expect(snap.backend.live).toBe(false);
+  });
   it("returns 404 for directory paths instead of crashing", async () => {
     expect((await fetch(`${BASE}/vendor`)).status).toBe(404);
     expect((await fetch(`${BASE}/vendor/`)).status).toBe(404);

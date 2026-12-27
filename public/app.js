@@ -320,14 +320,50 @@ $("#memTabs").addEventListener("click", (e) => {
   document.querySelectorAll(".tab-body").forEach((x) => (x.hidden = x.dataset.body !== b.dataset.tab));
 });
 
+/* Boot is resilient: each request has a timeout and retries; if the live API stays unreachable, the dashboard
+   falls back to a static snapshot so the recorded live Meko runs remain explorable, and offers a retry. */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function getJson(path, { tries = 3, timeoutMs = 8000 } = {}) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
+    try { return await api(path, { signal: ctl.signal }); } catch (e) { last = e; if (e.status && e.status < 500 && e.status !== 429) break; } finally { clearTimeout(t); }
+    if (i < tries - 1) await sleep(600 * 2 ** i);
+  }
+  throw last;
+}
+function setBootStatus(kind, text) {
+  const el = $("#bootStatus"); if (!el) return;
+  el.hidden = !kind; el.className = `boot-status boot-${kind || "ok"}`;
+  el.innerHTML = kind === "offline" ? `<span>${esc(text)}</span><button type="button" id="bootRetry">Retry connection</button>` : `<span>${esc(text || "")}</span>`;
+  $("#bootRetry")?.addEventListener("click", () => location.reload());
+}
+let scenarioClickBound = false;
 (async function boot() {
   sizeGlobe(); requestAnimationFrame(globeLoop);
-  const [health, world, scenarios, land] = await Promise.all([api("/api/health"), api("/api/world"), api("/api/scenarios"), fetch("/vendor/land-110m.json").then((r) => r.json())]);
-  state.agents = health.agents; state.operatorLocked = health.limits?.operatorRequired && !operatorToken(); state.world = world; state.land = topojson.feature(land, land.objects.land);
+  setBootStatus("loading", "Connecting to the SantaOps mission API…");
+  $("#scenarioList").innerHTML = '<li class="scn-loading">Loading missions…</li>';
+  const landP = getJson("/vendor/land-110m.json");
+  let health, world, scenarios, offline = false;
+  try { [health, world, scenarios] = await Promise.all([getJson("/api/health"), getJson("/api/world"), getJson("/api/scenarios")]); }
+  catch (e) {
+    console.warn("Live API unreachable, using static snapshot:", e?.message);
+    const snap = await getJson("/recordings/bootstrap.json");
+    health = { agents: snap.agents, backend: snap.backend, limits: { operatorRequired: true } }; world = snap.world; scenarios = snap.scenarios; offline = true;
+  }
+  const land = await landP;
+  state.offline = offline;
+  state.agents = health.agents; state.operatorLocked = offline || (health.limits?.operatorRequired && !operatorToken()); state.world = world; state.land = topojson.feature(land, land.objects.land);
   setBackend(health.backend); renderAgents(); buildFlow(); renderRoutes();
+  if (offline) { const el = $("#backendBadge"); el.className = "badge badge-down"; el.textContent = "LIVE API OFFLINE · RECORDED RUNS AVAILABLE"; setBootStatus("offline", "The live mission API is temporarily unreachable. Recorded live Meko runs are still available below."); }
+  else setBootStatus(null);
   $("#scenarioList").innerHTML = scenarios.map((s) => `<li class="scn"><button data-scn="${s.id}" data-mode="live" aria-label="Run ${esc(s.title)} live on Meko"><strong>${esc(s.title)}</strong>${state.operatorLocked ? `<span class="lock">Live run: operator only</span>` : ""}<small>${esc(s.description)}</small></button><button class="replay" data-scn="${s.id}" data-mode="replay" aria-label="Replay recorded live run of ${esc(s.title)}">▶ Replay recorded</button></li>`).join("");
-  $("#scenarioList").addEventListener("click", (e) => { const b = e.target.closest("button[data-scn]"); if (b) runScenario(b.dataset.scn, b, b.dataset.mode); });
+  if (!scenarioClickBound) { scenarioClickBound = true; $("#scenarioList").addEventListener("click", (e) => { const b = e.target.closest("button[data-scn]"); if (b) runScenario(b.dataset.scn, b, b.dataset.mode); }); }
   renderMemoryTabs({ events: [], tokens: [], decisions: [], backend: health.backend });
-  loadDatapack();
+  if (offline) $("#datapack").innerHTML = '<div class="empty">The live datapack view needs the mission API. Replay a recorded run to see its shared context records.</div>'; else loadDatapack();
   window.__santaops = { state, runScenario };
-})().catch((e) => { $("#backendBadge").className = "badge badge-down"; $("#backendBadge").textContent = "API unavailable"; console.error(e); });
+})().catch((e) => {
+  const el = $("#backendBadge"); el.className = "badge badge-down"; el.textContent = "CONNECTION FAILED";
+  $("#scenarioList").innerHTML = '<li class="scn-loading">Missions could not be loaded.</li>';
+  setBootStatus("offline", "SantaOps could not reach its server. Check your connection and retry."); console.error(e);
+});

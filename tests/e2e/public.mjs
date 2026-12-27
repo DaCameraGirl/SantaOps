@@ -47,7 +47,7 @@ check((await post({ "cf-connecting-ip": "203.0.113.9" })).status === 403, "spoof
 const big = await fetch(`${URL_}/api/missions`, { method: "POST", headers: { "content-type": "application/json" }, body: "x".repeat(20000) });
 check(big.status === 413 || big.status === 403 || big.status === 400, `oversized body rejected (${big.status})`);
 const hz2 = await (await fetch(`${URL_}/api/healthz`)).json();
-check(hz2.liveRuns === hz.liveRuns && hz2.rejected >= hz.rejected + 3, `no live runs started; server counted rejections (${hz.rejected} -> ${hz2.rejected})`);
+check(hz2.liveRuns === hz.liveRuns && hz2.rejected >= hz.rejected + 2, `no live runs started; origin counted rejections (Cloudflare blocks the spoofed-IP request at the edge) (${hz.rejected} -> ${hz2.rejected})`);
 
 console.log(failed ? `\n${failed} CHECK(S) FAILED` : "\nALL PUBLIC CHECKS PASSED");
 process.exit(failed ? 1 : 0);

@@ -32,6 +32,12 @@ const server = createServer((req, res) => void handle(req, res).catch((e) => {
 }));
 async function handle(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) {
   const url = new URL(req.url ?? "/", "http://localhost");
+  // Behind Cloudflare, cf-visitor reports the visitor's scheme. Send plain-HTTP visitors to HTTPS (local runs have no header).
+  const visitor = String(req.headers["cf-visitor"] ?? "");
+  const host = String(req.headers.host ?? "");
+  if (/"scheme"\s*:\s*"http"/.test(visitor) && /^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) {
+    return void res.writeHead(301, { ...SECURITY, location: `https://${host}${url.pathname}${url.search}` }).end();
+  }
   if (url.pathname.startsWith("/api/")) {
     let body = "";
     for await (const chunk of req) {

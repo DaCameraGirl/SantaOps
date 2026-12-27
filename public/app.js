@@ -271,7 +271,7 @@ function renderResults(res, outcome) {
   $("#msResults").innerHTML = `<div class="res-head"><h3>${esc(head)}</h3><button type="button" class="res-close" aria-label="Dismiss results summary">Dismiss</button></div>
     <p class="res-sub">${esc(missionTitle(res.scenarioId))} · ${res.recording ? "recorded live Meko run, replayed" : `live run on ${res.backend?.mode === "meko" ? "Meko" : "the development adapter"}`} · mission ${esc(res.missionId)}</p>
     <dl class="res-kpis">${kpis.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    ${recovery ? `<div class="res-recovery"><h4>What went wrong, and how the team recovered</h4><ul>${recovery}</ul></div>` : ""}
+    ${recovery ? `<div class="res-recovery"><h4>${outcome === "recovered" ? "What went wrong, and how the team recovered" : "Resilience check"}</h4><ul>${recovery}</ul></div>` : ""}
     <p class="res-next">See why each decision was made in <button type="button" class="linklike" data-goto="audit">Decision audit</button>, what each agent read in <button type="button" class="linklike" data-goto="retrievals">Context retrieved</button>, and the savings in <button type="button" class="linklike" data-goto="tokens">Token efficiency</button>.</p>`;
   $("#main").dataset.outcome = outcome; $("#msResults").hidden = false;
   $("#msResults .res-close").addEventListener("click", () => ($("#msResults").hidden = true));
@@ -359,9 +359,9 @@ async function runScenario(id, btn, mode = "live") {
     for (const h of res.health ?? []) stripAgent(h.agentId, h.status === "healthy" ? (h.calls ? "done" : "idle") : h.status);
     document.querySelectorAll("#msAgents li.on").forEach((x) => x.classList.remove("on"));
     const complete = res.events.some((e) => e.type === "mission.complete");
-    const hadFault = res.events.some((e) => ["agent.failure", "agent.degraded", "agent.restart"].includes(e.type));
+    const hadFault = res.events.some((e) => ["agent.failure", "agent.degraded"].includes(e.type)); // a planned restart is not a failure
     outcome = !complete ? "failed" : hadFault ? "recovered" : "completed";
-    $("#msNow").textContent = outcome === "recovered" ? "Mission finished. A simulated fault was handled: the team recovered using shared Meko memory. See the summary below." : outcome === "completed" ? "Mission finished successfully. See the results summary below." : "The mission ended before completing.";
+    $("#msNow").textContent = outcome === "recovered" ? "Mission finished. A simulated fault was handled: the team recovered using shared Meko memory. See the results summary." : outcome === "completed" ? "Mission finished successfully. See the results summary." : "The mission ended before completing.";
     renderResults(res, outcome);
   } catch (err) {
     outcome = "failed";

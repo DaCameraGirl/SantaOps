@@ -232,6 +232,8 @@ async function runScenario(id, btn, mode = "live") {
   if (mode === "live" && state.operatorLocked) { $("#missionBanner").hidden = false; $("#missionBanner").textContent = "Live Meko runs are operator-only here to protect the free quota. Replaying the recorded live run instead."; mode = "replay"; }
   document.querySelectorAll(".scenario-list button").forEach((b) => (b.disabled = true));
   btn.setAttribute("aria-busy", "true");
+  // On narrow screens the scenario list sits below the globe; bring the delivery theatre into view.
+  if (matchMedia("(max-width: 900px)").matches) $(".globe-panel")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   $("#missionBanner").hidden = false; $("#missionBanner").textContent = mode === "live" ? "Agents working live on Meko…" : "Loading recorded live run…";
   try {
     const res = mode === "live" ? await api("/api/missions", { method: "POST", body: JSON.stringify({ scenarioId: id, seed: 2026 }) }) : await api(`/recordings/${id}.json`);
